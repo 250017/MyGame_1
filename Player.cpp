@@ -1,0 +1,129 @@
+#include "Player.h"
+#include "Engine/Input.h"
+#include "Engine/Model.h"
+#include "Engine/Camera.h"
+
+
+namespace
+{
+	//定数
+	const XMFLOAT3 PlayerStartPos = XMFLOAT3(0.0f, 0.0f, 0.0f);
+	const float PlayerHeight = 1.0f;//プレイヤーの視点の高さ
+
+	const float WINDOW_WIDTH = 1280.0f;
+	const float WINDOW_HEIGHT = 720.0f;
+
+	const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
+	const float MoveSpeed = 0.1f; // 移動速度の調整
+
+
+	//変数
+	bool oldLaltPush_ = false; // 前回の左Altキーの押下状態
+}
+
+Player::Player(GameObject* pParent) :
+	GameObject(pParent, "Player"), hModel(-1)
+{
+}
+
+
+Player::~Player()
+{}
+
+void Player::Initialize()
+{
+	transform_.position_ = PlayerStartPos;
+
+	//カメラの初期化
+	Camera::SetPosition(XMFLOAT3(transform_.position_.x, transform_.position_.y + PlayerHeight, transform_.position_.z));//カメラの位置をプレイヤーの位置に合わせる
+	Camera::SetTarget(XMFLOAT3(transform_.position_.x, transform_.position_.y + PlayerHeight, transform_.position_.z + 1.0f));//カメラの注視点をプレイヤーの前方に合わせる
+	ShowCursor(false);//カーソルを非表示にする)
+}
+
+void Player::Update()
+{
+	camPos = XMFLOAT3(transform_.position_.x, transform_.position_.y + PlayerHeight, transform_.position_.z);
+	playerPos = XMFLOAT3(transform_.position_.x, transform_.position_.y, transform_.position_.z);
+	vPos = XMLoadFloat3(&playerPos);//XMVECTORへの読み込み
+	vCamPos = XMLoadFloat3(&camPos);//XMVECTORへの読み込み
+	matCamRot = XMMatrixRotationRollPitchYaw(XMConvertToRadians(transform_.rotate_.x), XMConvertToRadians(transform_.rotate_.y), 0);
+	vMove = XMVector3TransformCoord(vFront, matCamRot);
+	
+	XMStoreFloat3(&camTarget, vCamPos + vMove);
+
+	Player::RotateByMouse();
+	//移動処理
+	if (Input::IsKey(DIK_W))
+	{
+		vPos = vPos + MoveSpeed * vMove;
+		XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
+	}
+	if (Input::IsKey(DIK_S))
+	{
+		transform_.position_.z -= 0.1f;
+	}
+	if (Input::IsKey(DIK_A))
+	{
+		transform_.position_.x -= 0.1f;
+	}
+	if (Input::IsKey(DIK_D))
+	{
+		transform_.position_.x += 0.1f;
+	}
+}
+
+void Player::Draw()
+{}
+
+void Player::Release()
+{}
+
+void Player::RotateByMouse()
+{
+	Camera::SetPosition(XMFLOAT3(transform_.position_.x, transform_.position_.y + PlayerHeight, transform_.position_.z));//カメラの位置をプレイヤーの位置に合わせる
+	float CenterX = WINDOW_WIDTH / 2.0f;
+	float CenterY = WINDOW_HEIGHT / 2.0f;
+	
+	bool laltPush = Input::IsKey(DIK_LALT);
+	
+	//切り替えの瞬間だけtrueとfalseが入れ替わるようにする
+	//マウスカーソルを表示
+	if (laltPush && !oldLaltPush_)
+	{
+		ShowCursor(true);
+	}
+	// マウスカーソルを非表示
+	if (!laltPush && oldLaltPush_)
+	{
+		ShowCursor(FALSE);
+	}
+	oldLaltPush_ = laltPush;
+
+	
+	//ALTキーが押されていない場合、視点移動とマウスカーソルを画面中央に戻処理を行う
+	if (!laltPush)
+	{
+		float mouseX = Input::GetMousePosition().x;
+		float mouseY = Input::GetMousePosition().y;
+		//マウスが動いた場合、カメラの注視点を更新
+		if (mouseX != CenterX || mouseY != CenterY)
+		{
+			//マウスの移動量を計算
+			float rotX = (mouseX - CenterX) * 0.1f;
+			float rotY = (mouseY - CenterY) * 0.1f;
+			transform_.rotate_.y += rotX;
+			transform_.rotate_.x += rotY;
+		}
+		
+
+		Camera::SetTarget(camTarget);
+		//マウスカーソルを画面中央に戻す
+		POINT mousePos = { (LONG)CenterX, (LONG)CenterY };
+		ClientToScreen(GetActiveWindow(), &mousePos);
+		SetCursorPos(mousePos.x, mousePos.y);
+	}
+	
+	
+
+
+}
