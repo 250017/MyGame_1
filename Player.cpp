@@ -3,6 +3,7 @@
 #include "Engine/Model.h"
 #include "Engine/Camera.h"
 #include "Arrow.h"
+#include "Ground.h"
 
 
 namespace
@@ -76,6 +77,23 @@ void Player::Update()
 		transform_.position_.x += 0.1f;
 	}
 
+	//地面との当たり判定
+	//レイキャストして、浮いてたら、地面まで落とす
+	RayCastData data;
+	data.start = transform_.position_;
+	data.start.y = 0.0f;//地面は
+	data.dir = { 0, -1, 0 }; //真下にレイを飛ばす
+
+	Ground* pGround = (Ground*)FindObject("Ground");//groundオブジェクトを探す
+
+	int hGroundModel = pGround->GetModelHandle();//groundオブジェクトのモデルのハンドルを得る
+	Model::RayCast(hGroundModel, &data);//
+
+	if (data.hit == true)
+	{
+		transform_.position_.y = 0 - data.dist;
+		//レイの発射位置から、地面までの距離を引く
+	}
 
 	if (arrow_ != nullptr)
 	{
@@ -83,7 +101,9 @@ void Player::Update()
 	}
 	if (Input::IsKeyDown(DIK_SPACE))
 	{
-		arrow_ = new Arrow(this, transform_.position_);
+		Transform arrowTransform;
+		arrowTransform.position_ = { transform_.position_.x, transform_.position_.y + 1, transform_.position_.z };
+		arrow_ = new Arrow(this, arrowTransform.position_);
 		arrow_->Initialize();
 	}
 }

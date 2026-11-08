@@ -4,6 +4,7 @@
 #include "Player.h"
 #include "Enemy.h"
 #include "Arrow.h"
+#include "Ground.h"
 
 namespace
 {
@@ -27,7 +28,7 @@ void TestScene::Initialize()
 {
 	Instantiate<Player>(this);
 	Instantiate<Enemy>(this);
-	hModel_ = Model::Load("Ground.fbx");
+	Instantiate<Ground>(this);
 	
 }
 
@@ -41,7 +42,7 @@ void TestScene::Update()
 void TestScene::Draw()
 {
 	
-	Model::Draw(hModel_);
+	
 }
 
 //ŠJ•ú
