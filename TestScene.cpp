@@ -2,6 +2,8 @@
 #include "Engine/Camera.h"
 #include "Engine/Model.h"
 #include "Player.h"
+#include "Enemy.h"
+#include "Arrow.h"
 
 namespace
 {
@@ -24,6 +26,7 @@ TestScene::TestScene(GameObject * parent)
 void TestScene::Initialize()
 {
 	Instantiate<Player>(this);
+	Instantiate<Enemy>(this);
 	hModel_ = Model::Load("Ground.fbx");
 	
 }

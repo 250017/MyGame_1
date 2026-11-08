@@ -11,6 +11,8 @@ public:
 	void Update() override;
 	void Draw() override;
 	void Release() override;
+
+	XMFLOAT3 GetPlayerPos() { return transform_.position_; }
 private:
 	int hModel;
 	Transform playerTransform;

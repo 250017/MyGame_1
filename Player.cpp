@@ -2,6 +2,7 @@
 #include "Engine/Input.h"
 #include "Engine/Model.h"
 #include "Engine/Camera.h"
+#include "Arrow.h"
 
 
 namespace
@@ -17,8 +18,12 @@ namespace
 	const float MoveSpeed = 0.1f; // 移動速度の調整
 
 
+
 	//変数
 	bool oldLaltPush_ = false; // 前回の左Altキーの押下状態
+
+
+	Arrow* arrow_ = nullptr; // 矢のインスタンスへのポインタ
 }
 
 Player::Player(GameObject* pParent) :
@@ -70,10 +75,26 @@ void Player::Update()
 	{
 		transform_.position_.x += 0.1f;
 	}
+
+
+	if (arrow_ != nullptr)
+	{
+		arrow_->Update();
+	}
+	if (Input::IsKeyDown(DIK_SPACE))
+	{
+		arrow_ = new Arrow(this, transform_.position_);
+		arrow_->Initialize();
+	}
 }
 
 void Player::Draw()
-{}
+{
+	if (arrow_ != nullptr)
+	{
+		arrow_->Draw();
+	}
+}
 
 void Player::Release()
 {}
