@@ -3,6 +3,11 @@
 #include "Engine/Collider.h"
 #include "Enemy.h"
 
+namespace
+{
+	XMFLOAT3 move; //戻す用
+}
+
 Arrow::Arrow(GameObject* pParent)
 	: GameObject(pParent, "Arrow"), hModel_(-1), move_({ 0.0f, 0.0f, 0.0f })
 {
@@ -13,11 +18,11 @@ Arrow::~Arrow()
 
 void Arrow::Initialize()
 {
-	hModel_ = Model::Load("Bullet.fbx");
+	hModel_ = Model::Load("Arrow.fbx");
 	assert(hModel_ >= 0);//モデルの読み込みに失敗していないか確認
 	Collider* collider = new SphereCollider({ 0.0f, 0.0f, 0.0f }, 0.3f);
 	AddCollider(collider);
-	transform_.scale_ = XMFLOAT3(1.0f, 1.0f, 1.0f);
+	transform_.scale_ = XMFLOAT3(0.5f, 0.5f, 0.5f);
 }
 
 void Arrow::Update()

@@ -15,7 +15,6 @@ public:
 	void OnCollision(GameObject* pTarget) override;
 private:
 	int hModel_;
-	Transform enemyTransform;
 
 
 };

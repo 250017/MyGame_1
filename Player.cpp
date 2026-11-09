@@ -106,7 +106,9 @@ void Player::Update()
 		pArrow->SetMoveVector(move);
 		Transform arrowTransform;
 		arrowTransform.position_ = { transform_.position_.x, transform_.position_.y + PlayerHeight, transform_.position_.z };
+		arrowTransform.rotate_ = transform_.rotate_;
 		pArrow->SetPosition(arrowTransform.position_);
+		pArrow->SetRotate(arrowTransform.rotate_);
 	}
 }
 
