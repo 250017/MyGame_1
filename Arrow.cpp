@@ -1,9 +1,11 @@
 #include "Arrow.h"
 #include "Engine/Model.h"
+#include "Engine/Collider.h"
+#include "Enemy.h"
 
-Arrow::Arrow(GameObject* pParent, XMFLOAT3 pos)
+Arrow::Arrow(GameObject* pParent)
+	: GameObject(pParent, "Arrow"), hModel_(-1), move_({ 0.0f, 0.0f, 0.0f })
 {
-	arrowTransform.position_ = pos;
 }
 
 Arrow::~Arrow()
@@ -12,18 +14,25 @@ Arrow::~Arrow()
 void Arrow::Initialize()
 {
 	hModel_ = Model::Load("Bullet.fbx");
-	//arrowTransform.position_ = XMFLOAT3(0.0f, 0.0f, 0.0f);
-	arrowTransform.scale_ = XMFLOAT3(1.0f, 1.0f, 1.0f);
+	assert(hModel_ >= 0);//モデルの読み込みに失敗していないか確認
+	Collider* collider = new SphereCollider({ 0.0f, 0.0f, 0.0f }, 0.3f);
+	AddCollider(collider);
+	transform_.scale_ = XMFLOAT3(1.0f, 1.0f, 1.0f);
 }
 
 void Arrow::Update()
 {
-	arrowTransform.position_.z += 0.1f;
+	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);//ロード：読み込み
+	XMVECTOR vMove = XMLoadFloat3(&move_);//ロード：読み込み
+	vPos = vPos + vMove;//弾の進行方向に移動する
+	XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
+
+	OnCollision(FindObject("Enemy"));
 }
 
 void Arrow::Draw()
 {
-	Model::SetTransform(hModel_, arrowTransform);
+	Model::SetTransform(hModel_, transform_);
 	Model::Draw(hModel_);
 }
 

@@ -23,12 +23,12 @@ namespace
 	//変数
 	bool oldLaltPush_ = false; // 前回の左Altキーの押下状態
 
-
+	XMFLOAT3 move;//XMFLOAT3に戻す用
 	Arrow* arrow_ = nullptr; // 矢のインスタンスへのポインタ
 }
 
 Player::Player(GameObject* pParent) :
-	GameObject(pParent, "Player"), hModel(-1)
+	GameObject(pParent, "Player"), hModel_(-1)
 {
 }
 
@@ -48,13 +48,16 @@ void Player::Initialize()
 
 void Player::Update()
 {
+
 	camPos = XMFLOAT3(transform_.position_.x, transform_.position_.y + PlayerHeight, transform_.position_.z);
 	playerPos = XMFLOAT3(transform_.position_.x, transform_.position_.y, transform_.position_.z);
 	vPos = XMLoadFloat3(&playerPos);//XMVECTORへの読み込み
 	vCamPos = XMLoadFloat3(&camPos);//XMVECTORへの読み込み
 	matCamRot = XMMatrixRotationRollPitchYaw(XMConvertToRadians(transform_.rotate_.x), XMConvertToRadians(transform_.rotate_.y), 0);
 	vMove = XMVector3TransformCoord(vFront, matCamRot);
-	
+
+	XMStoreFloat3(&move, vMove);//XMFLOAT3に戻す
+
 	XMStoreFloat3(&camTarget, vCamPos + vMove);
 
 	Player::RotateByMouse();
@@ -95,16 +98,15 @@ void Player::Update()
 		//レイの発射位置から、地面までの距離を引く
 	}
 
-	if (arrow_ != nullptr)
-	{
-		arrow_->Update();
-	}
+
 	if (Input::IsKeyDown(DIK_SPACE))
 	{
+		//弾を生成する
+		Arrow* pArrow = Instantiate<Arrow>(GetParent()->GetParent());//親の親にして弾を出す
+		pArrow->SetMoveVector(move);
 		Transform arrowTransform;
-		arrowTransform.position_ = { transform_.position_.x, transform_.position_.y + 1, transform_.position_.z };
-		arrow_ = new Arrow(this, arrowTransform.position_);
-		arrow_->Initialize();
+		arrowTransform.position_ = { transform_.position_.x, transform_.position_.y + PlayerHeight, transform_.position_.z };
+		pArrow->SetPosition(arrowTransform.position_);
 	}
 }
 

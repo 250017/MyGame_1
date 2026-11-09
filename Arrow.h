@@ -6,13 +6,16 @@
 class Arrow : public GameObject
 {
 public:
-	Arrow(GameObject* pParent, XMFLOAT3 pos);
+	Arrow(GameObject* pParent);
 	~Arrow();
 	void Initialize() override;
 	void Update() override;
 	void Draw() override;
 	void Release() override;
+
+	void SetMoveVector(XMFLOAT3 move) { move_ = move; }
 private:
 	int hModel_;
 	Transform arrowTransform;
+	XMFLOAT3 move_;
 };

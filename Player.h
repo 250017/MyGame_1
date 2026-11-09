@@ -14,7 +14,7 @@ public:
 
 	XMFLOAT3 GetPlayerPos() { return transform_.position_; }
 private:
-	int hModel;
+	int hModel_;
 	Transform playerTransform;
 
 	//視点移動関係
