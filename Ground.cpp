@@ -15,6 +15,8 @@ void Ground::Initialize()
 	//モデルの読み込み
 	hModel_ = Model::Load("Ground.fbx");
 	assert(hModel_ >= 0);//モデルの読み込みに失敗していないか確認
+	transform_.position_ = { 0.0f, 0.0f, 0.0f };
+	transform_.scale_ = { 10.0f, 1.0f, 10.0f };
 }
 
 void Ground::Update()
