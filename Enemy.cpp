@@ -6,12 +6,14 @@
 #include <time.h>
 #include <math.h>
 #include <DirectXMath.h>
+#include "Player.h"
 
 using namespace std;
 
 namespace
 {
-	XMFLOAT3 destinationPoint;//目的地
+	XMFLOAT3 destinationPoint;//目的地の座標
+	Player* player(nullptr);
 }
 
 Enemy::Enemy(GameObject* pParent)
@@ -24,6 +26,8 @@ void Enemy::Initialize()
 {	
 	//自国で初期化
 	srand((unsigned int)time(NULL));
+
+	player = static_cast<Player*>(FindObject("Player"));
 
 	hModel_ = Model::Load("Enemy.fbx");
 	transform_.position_ = XMFLOAT3(0.0f, 0.0f, 15.0f);
@@ -79,8 +83,17 @@ void Enemy::OnCollision(GameObject* pTarget)
 	}
 }
 
+bool Enemy::IsFindPlayer()
+{
+	XMFLOAT3 playerPos = player->GetPosition();
+	float ToPlayer = XMConvertToDegrees(atan2(playerPos.x - transform_.position_.x, playerPos.z - transform_.position_.z));
+	if (abs(ToPlayer) < 90.0f)  return true;
+	else return false;
+}
+
 void Enemy::Move()
 {
+
 	//とりあえず座標はランダム
 	if (!IsMove)
 	{
@@ -88,6 +101,9 @@ void Enemy::Move()
 		IsMove = true;
 		IsArriveDistination = false;
 	}
+	if (Enemy::IsFindPlayer())destinationPoint = player->GetPosition();
+	
+
 	if (abs(destinationPoint.x - transform_.position_.x) < 2.0f && abs(destinationPoint.z - transform_.position_.z) < 2.0f) 
 	{
 		IsArriveDistination = true;

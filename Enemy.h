@@ -13,6 +13,7 @@ public:
 	void Draw() override;
 	void Release() override;
 	void OnCollision(GameObject* pTarget) override;
+	bool IsFindPlayer();
 private:
 	void Move();
 	int hModel_;
