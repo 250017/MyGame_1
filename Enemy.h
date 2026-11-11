@@ -14,7 +14,15 @@ public:
 	void Release() override;
 	void OnCollision(GameObject* pTarget) override;
 private:
+	void Move();
 	int hModel_;
 
+	//移動関係
+	float moveSpeed_;
+
+	const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
+
+	bool IsArriveDistination;
+	bool IsMove;
 
 };

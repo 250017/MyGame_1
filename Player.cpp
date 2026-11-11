@@ -4,7 +4,10 @@
 #include "Engine/Camera.h"
 #include "Arrow.h"
 #include "Ground.h"
+#include <DirectXMath.h>
+#include "Engine/Debug.h"
 
+using namespace DirectX;
 
 namespace
 {
@@ -53,7 +56,7 @@ void Player::Update()
 	playerPos = XMFLOAT3(transform_.position_.x, transform_.position_.y, transform_.position_.z);
 	vPos = XMLoadFloat3(&playerPos);//XMVECTORへの読み込み
 	vCamPos = XMLoadFloat3(&camPos);//XMVECTORへの読み込み
-	matCamRot = XMMatrixRotationRollPitchYaw(XMConvertToRadians(transform_.rotate_.x), XMConvertToRadians(transform_.rotate_.y), 0);
+	matCamRot = XMMatrixRotationRollPitchYaw(0.0f, XMConvertToRadians(transform_.rotate_.y), 0.0f);
 	vMove = XMVector3TransformCoord(vFront, matCamRot);
 
 	XMStoreFloat3(&move, vMove);//XMFLOAT3に戻す
@@ -69,22 +72,29 @@ void Player::Update()
 	}
 	if (Input::IsKey(DIK_S))
 	{
-		transform_.position_.z -= 0.1f;
+		vPos = vPos - MoveSpeed * vMove;
+		XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
 	}
 	if (Input::IsKey(DIK_A))
 	{
-		transform_.position_.x -= 0.1f;
+		matCamRot = XMMatrixRotationRollPitchYaw(0.0f, XMConvertToRadians(transform_.rotate_.y + 90.0f), 0.0f);
+		vMove = XMVector3TransformCoord(vFront, matCamRot);
+		vPos = vPos - MoveSpeed * vMove;
+		XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
 	}
 	if (Input::IsKey(DIK_D))
 	{
-		transform_.position_.x += 0.1f;
+		matCamRot = XMMatrixRotationRollPitchYaw(0.0f, XMConvertToRadians(transform_.rotate_.y - 90.0f), 0.0f);
+		vMove = XMVector3TransformCoord(vFront, matCamRot);
+		vPos = vPos - MoveSpeed * vMove;
+		XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
 	}
-
+	
 	//地面との当たり判定
 	//レイキャストして、浮いてたら、地面まで落とす
 	RayCastData data;
 	data.start = transform_.position_;
-	data.start.y = 0.0f;//地面は
+	data.start.y = data.start.y + 1.0f;//自分の足元より高い位置から
 	data.dir = { 0, -1, 0 }; //真下にレイを飛ばす
 
 	Ground* pGround = (Ground*)FindObject("Ground");//groundオブジェクトを探す
@@ -94,7 +104,7 @@ void Player::Update()
 
 	if (data.hit == true)
 	{
-		transform_.position_.y = 0 - data.dist;
+		transform_.position_.y = transform_.position_.y + (2.0f - data.dist);
 		//レイの発射位置から、地面までの距離を引く
 	}
 
@@ -110,6 +120,7 @@ void Player::Update()
 		pArrow->SetPosition(arrowTransform.position_);
 		pArrow->SetRotate(arrowTransform.rotate_);
 	}
+	
 }
 
 void Player::Draw()

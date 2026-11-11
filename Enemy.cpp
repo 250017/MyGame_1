@@ -2,6 +2,17 @@
 #include "Engine/Model.h"
 #include "Engine/SphereCollider.h"
 #include "Ground.h"
+#include <stdlib.h>
+#include <time.h>
+#include <math.h>
+#include <DirectXMath.h>
+
+using namespace std;
+
+namespace
+{
+	XMFLOAT3 destinationPoint;//目的地
+}
 
 Enemy::Enemy(GameObject* pParent)
 {}
@@ -11,19 +22,27 @@ Enemy::~Enemy()
 
 void Enemy::Initialize()
 {	
+	//自国で初期化
+	srand((unsigned int)time(NULL));
+
 	hModel_ = Model::Load("Enemy.fbx");
 	transform_.position_ = XMFLOAT3(0.0f, 0.0f, 15.0f);
 	transform_.scale_ = XMFLOAT3(1.0f, 1.0f, 1.0f);
 	SphereCollider* collider = new SphereCollider({ 0.0f, 0.0f, 0.0f }, 1.0f);
 	AddCollider(collider);
+
+	IsArriveDistination = false;
+	IsMove = false;
+	moveSpeed_ = 0.1f;
 }
 
 void Enemy::Update()
 {
 	//地面との当たり判定
+	//レイキャストして、浮いてたら、地面まで落とす
 	RayCastData data;
 	data.start = transform_.position_;
-	data.start.y = 0.0f;//地面は
+	data.start.y = data.start.y + 1.0f;//自分の足元より高い位置から
 	data.dir = { 0, -1, 0 }; //真下にレイを飛ばす
 
 	Ground* pGround = (Ground*)FindObject("Ground");//groundオブジェクトを探す
@@ -33,9 +52,12 @@ void Enemy::Update()
 
 	if (data.hit == true)
 	{
-		transform_.position_.y = 0.5 - data.dist;
+		transform_.position_.y = transform_.position_.y + (1.5f - data.dist);
 		//レイの発射位置から、地面までの距離を引く
 	}
+
+	//移動処理
+	Enemy::Move();
 }
 
 void Enemy::Draw()
@@ -54,5 +76,31 @@ void Enemy::OnCollision(GameObject* pTarget)
 		// 当たった時の処理
 		KillMe();
 		pTarget->KillMe();
+	}
+}
+
+void Enemy::Move()
+{
+	//とりあえず座標はランダム
+	if (!IsMove)
+	{
+		destinationPoint = { transform_.position_.x + (rand() % 50 - 25), transform_.position_.y, transform_.position_.z + (rand() % 50 - 25) };
+		IsMove = true;
+		IsArriveDistination = false;
+	}
+	if (abs(destinationPoint.x - transform_.position_.x) < 2.0f && abs(destinationPoint.z - transform_.position_.z) < 2.0f) 
+	{
+		IsArriveDistination = true;
+		IsMove = false;
+	}
+	if (!IsArriveDistination)
+	{
+		XMVECTOR vPos = XMLoadFloat3(&transform_.position_);//XMVECTORへの読み
+		float ToDestinationRad = atan2(destinationPoint.x - transform_.position_.x, destinationPoint.z - transform_.position_.z);
+		float ToDestinationDeg = XMConvertToDegrees(ToDestinationRad);
+		XMMATRIX matRot = XMMatrixRotationRollPitchYaw(0, XMConvertToRadians(transform_.rotate_.y + ToDestinationDeg), 0);
+		XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
+		vPos = vPos + moveSpeed_ * vMove;
+		XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
 	}
 }
