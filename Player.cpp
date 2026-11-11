@@ -13,7 +13,7 @@ namespace
 {
 	//定数
 	const XMFLOAT3 PlayerStartPos = XMFLOAT3(0.0f, 0.0f, 0.0f);
-	const float PlayerHeight = 1.0f;//プレイヤーの視点の高さ
+	const float PlayerHeight = 2.0f;//プレイヤーの視点の高さ
 
 	const float WINDOW_WIDTH = 1280.0f;
 	const float WINDOW_HEIGHT = 720.0f;
@@ -21,7 +21,7 @@ namespace
 	const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
 	const float MoveSpeed = 0.1f; // 移動速度の調整
 
-
+	
 
 	//変数
 	bool oldLaltPush_ = false; // 前回の左Altキーの押下状態
@@ -56,7 +56,7 @@ void Player::Update()
 	playerPos = XMFLOAT3(transform_.position_.x, transform_.position_.y, transform_.position_.z);
 	vPos = XMLoadFloat3(&playerPos);//XMVECTORへの読み込み
 	vCamPos = XMLoadFloat3(&camPos);//XMVECTORへの読み込み
-	matCamRot = XMMatrixRotationRollPitchYaw(0.0f, XMConvertToRadians(transform_.rotate_.y), 0.0f);
+	matCamRot = XMMatrixRotationRollPitchYaw(XMConvertToRadians(transform_.rotate_.x), XMConvertToRadians(transform_.rotate_.y), 0.0f);
 	vMove = XMVector3TransformCoord(vFront, matCamRot);
 
 	XMStoreFloat3(&move, vMove);//XMFLOAT3に戻す
@@ -104,7 +104,7 @@ void Player::Update()
 
 	if (data.hit == true)
 	{
-		transform_.position_.y = transform_.position_.y + (2.0f - data.dist);
+		transform_.position_.y = transform_.position_.y + (1.0f - data.dist);
 		//レイの発射位置から、地面までの距離を引く
 	}
 
