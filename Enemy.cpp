@@ -114,7 +114,8 @@ void Enemy::Move()
 		XMVECTOR vPos = XMLoadFloat3(&transform_.position_);//XMVECTORへの読み
 		float ToDestinationRad = atan2(destinationPoint.x - transform_.position_.x, destinationPoint.z - transform_.position_.z);
 		float ToDestinationDeg = XMConvertToDegrees(ToDestinationRad);
-		XMMATRIX matRot = XMMatrixRotationRollPitchYaw(0, XMConvertToRadians(transform_.rotate_.y + ToDestinationDeg), 0);
+		transform_.rotate_.y = ToDestinationDeg;
+		XMMATRIX matRot = XMMatrixRotationRollPitchYaw(0, XMConvertToRadians(transform_.rotate_.y), 0);
 		XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
 		vPos = vPos + moveSpeed_ * vMove;
 		XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
