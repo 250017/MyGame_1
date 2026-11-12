@@ -2,9 +2,10 @@
 #include "Engine/Camera.h"
 #include "Engine/Model.h"
 #include "Player.h"
-#include "Enemy.h"
+#include "Bear.h"
 #include "Arrow.h"
 #include "Ground.h"
+#include "Mushroom.h"
 
 namespace
 {
@@ -27,8 +28,9 @@ TestScene::TestScene(GameObject * parent)
 void TestScene::Initialize()
 {
 	Instantiate<Player>(this);
-	Instantiate<Enemy>(this);
+	Instantiate<Bear>(this);
 	Instantiate<Ground>(this);
+	Instantiate<Mushroom>(this);
 	
 }
 
