@@ -19,12 +19,15 @@ void Rabbit::Initialize()
 	timer_ = 0;
 	hModel_ = Model::Load("Rabbit.fbx");
 	moveSpeed_ = 0.1f;
-	RabbitHeight_ = 2.0f;
+	RabbitHeight_ = 1.0f;
 	IsArriveDistination = false;
 	IsMove = false;
 	distinationPos_ = XMFLOAT3(0.0f, 0.0f, 0.0f);
 
-	Collider* collider = new SphereCollider({ 0.0f, RabbitHeight_, 0.0f }, 1.8f);
+	//大きさ
+	transform_.scale_ = XMFLOAT3(2.0f, 2.0f, 2.0f);
+
+	Collider* collider = new SphereCollider({ 0.0f, RabbitHeight_, 0.0f }, 1.0f);
 	AddCollider(collider);//コライダーに追加
 
 }
