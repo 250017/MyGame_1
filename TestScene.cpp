@@ -6,6 +6,7 @@
 #include "Arrow.h"
 #include "Ground.h"
 #include "Mushroom.h"
+#include "Rabbit.h"
 
 namespace
 {
@@ -31,6 +32,7 @@ void TestScene::Initialize()
 	Instantiate<Bear>(this);
 	Instantiate<Ground>(this);
 	Instantiate<Mushroom>(this);
+	Instantiate<Rabbit>(this);
 	
 }
 

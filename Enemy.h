@@ -12,7 +12,6 @@ public:
 	void Update() override;
 	void Draw() override;
 	void Release() override;
-	void OnCollision(GameObject* pTarget) override;
 	bool IsFindPlayer();
 protected:
 	void Move(XMFLOAT3 distinationPos, float moveSpeed);

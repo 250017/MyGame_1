@@ -24,6 +24,9 @@ void Bear::Initialize()
 	IsMove = false;
 	distinationPos_ = XMFLOAT3(0.0f, 0.0f, 0.0f);
 
+	Collider* collider = new SphereCollider({ 0.0f, bearHeight_, 0.0f }, 1.8f);
+	AddCollider(collider);//コライダーに追加
+
 }
 
 void Bear::Update()
@@ -31,6 +34,7 @@ void Bear::Update()
 	timer_++;
 	Enemy::Move(distinationPos_, moveSpeed_);
 	Enemy::SnapToGround(bearHeight_);
+	
 	Bear::DecideDistinationPos();
 }
 
@@ -38,6 +42,7 @@ void Bear::Draw()
 {
 	Model::SetTransform(hModel_, transform_);
 	Model::Draw(hModel_);
+	CollisionDraw();
 }
 
 void Bear::Release()
@@ -46,6 +51,12 @@ void Bear::Release()
 
 void Bear::OnCollision(GameObject* pTarget)
 {
+	if (pTarget->GetObjectName() == "Arrow")
+	{
+		// 当たった時の処理
+		KillMe();
+		pTarget->KillMe();
+	}
 }
 
 void Bear::DecideDistinationPos()

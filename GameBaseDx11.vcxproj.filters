@@ -102,6 +102,7 @@
     <ClCompile Include="Ground.cpp" />
     <ClCompile Include="Bear.cpp" />
     <ClCompile Include="Mushroom.cpp" />
+    <ClCompile Include="Rabbit.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\BoxCollider.h">
@@ -180,6 +181,7 @@
     <ClInclude Include="Ground.h" />
     <ClInclude Include="Bear.h" />
     <ClInclude Include="Mushroom.h" />
+    <ClInclude Include="Rabbit.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\Simple2D.hlsl">

@@ -1,7 +1,7 @@
 #include "Arrow.h"
 #include "Engine/Model.h"
 #include "Engine/Collider.h"
-#include "Enemy.h"
+#include "Bear.h"
 
 namespace
 {
@@ -32,7 +32,7 @@ void Arrow::Update()
 	vPos = vPos + vMove;//弾の進行方向に移動する
 	XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
 
-	OnCollision(FindObject("Enemy"));
+	OnCollision(FindObject("Bear"));
 }
 
 void Arrow::Draw()

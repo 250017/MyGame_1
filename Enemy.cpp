@@ -43,15 +43,15 @@ void Enemy::Draw()
 void Enemy::Release()
 {}
 
-void Enemy::OnCollision(GameObject* pTarget)
-{
-	if (pTarget->GetObjectName() == "Arrow")
-	{
-		// 当たった時の処理
-		KillMe();
-		pTarget->KillMe();
-	}
-}
+//void Enemy::OnCollision(GameObject* pTarget)
+//{
+//	if (pTarget->GetObjectName() == "Arrow")
+//	{
+//		// 当たった時の処理
+//		KillMe();
+//		pTarget->KillMe();
+//	}
+//}
 
 bool Enemy::IsFindPlayer()
 {

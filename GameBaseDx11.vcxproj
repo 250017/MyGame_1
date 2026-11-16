@@ -166,6 +166,7 @@
     <ClCompile Include="Ground.cpp" />
     <ClCompile Include="Mushroom.cpp" />
     <ClCompile Include="Player.cpp" />
+    <ClCompile Include="Rabbit.cpp" />
     <ClCompile Include="TestScene.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -198,6 +199,7 @@
     <ClInclude Include="Ground.h" />
     <ClInclude Include="Mushroom.h" />
     <ClInclude Include="Player.h" />
+    <ClInclude Include="Rabbit.h" />
     <ClInclude Include="TestScene.h" />
   </ItemGroup>
   <ItemGroup>
