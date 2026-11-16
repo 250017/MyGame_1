@@ -5,17 +5,19 @@
 #include <stdlib.h>
 #include <time.h>
 #include <math.h>
-#include "Player.h"
 
 using namespace std;
 
 namespace
 {
-	Player* player(nullptr);
+	
 }
 
 Enemy::Enemy(GameObject* pParent)
-{}
+{
+	
+
+}
 
 Enemy::~Enemy()
 {}
@@ -26,7 +28,14 @@ void Enemy::Initialize()
 	//transform_.position_ = XMFLOAT3(0.0f, 0.0f, 15.0f);
 	//transform_.scale_ = XMFLOAT3(1.0f, 1.0f, 1.0f);
 	//SphereCollider* collider = new SphereCollider({ 0.0f, 0.0f, 0.0f }, 1.0f);
-	//AddCollider(collider);
+	//AddCollider(collider)
+	 
+	//時刻で初期化
+	srand((unsigned int)time(NULL));
+
+	player = nullptr;
+	player = static_cast<Player*>(FindObject("Player"));
+
 
 	IsArriveDistination = false;
 	IsMove = false;
@@ -53,20 +62,31 @@ void Enemy::Release()
 //	}
 //}
 
-bool Enemy::IsFindPlayer()
+bool Enemy::IsFindPlayer(GameObject pTarget)
 {
-	player = static_cast<Player*>(FindObject("Player"));
 	if (player != nullptr)
 	{
 		XMFLOAT3 playerPos = player->GetPosition();
 		float ToPlayer = XMConvertToDegrees(atan2(playerPos.x - transform_.position_.x, playerPos.z - transform_.position_.z));
-		if (abs(ToPlayer) < 90.0f)  return true;
+		float modifyDirection = ToPlayer - transform_.rotate_.y;
+		if (modifyDirection > 180.0f) modifyDirection = (modifyDirection - 360.0f);
+		if (modifyDirection < -180.0f) modifyDirection = (modifyDirection + 360.0f);
+		if (abs(modifyDirection) < 75.0f)  return true;
 		else return false;
 	}
 	else return false;
 }
 
-void Enemy::Move(XMFLOAT3 distinationPos, float moveSpeed)
+bool Enemy::IsPlayerNearby()
+{
+	XMFLOAT3 playerPos = player->GetPosition();
+	float distance = (playerPos.x - transform_.position_.x) * (playerPos.x - transform_.position_.x) +
+		(playerPos.z - transform_.position_.z) * (playerPos.z - transform_.position_.z);
+	if (distance < 400.0f) return true;
+	else return false;
+}
+
+void Enemy::DistinationMove(XMFLOAT3 distinationPos, float moveSpeed)
 {	
 
 	if (abs(distinationPos.x - transform_.position_.x) < 2.0f && abs(distinationPos.z - transform_.position_.z) < 2.0f)
@@ -86,6 +106,43 @@ void Enemy::Move(XMFLOAT3 distinationPos, float moveSpeed)
 		vPos = vPos + moveSpeed * vMove;
 		XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
 	}
+}
+
+void Enemy::DisideDirection(GameObject* pTarget)
+{
+	if (pTarget != nullptr)
+	{
+		XMFLOAT3 pTargetPos = pTarget->GetPosition();	//対象の座標
+		float Rad = atan2(pTargetPos.x - transform_.position_.x, pTargetPos.z - transform_.position_.z);	//対象への向き（ラジアン）
+		float Deg = XMConvertToDegrees(Rad);	//対象への向き（度）
+		transform_.rotate_.y = Deg;
+	}
+}
+
+void Enemy::DisideEscapeDirection(GameObject* pTarget)
+{
+	if (pTarget != nullptr)
+	{
+		XMFLOAT3 pTargetPos = pTarget->GetPosition();	//対象の座標
+		float Rad = atan2(pTargetPos.x - transform_.position_.x, pTargetPos.z - transform_.position_.z);	//対象への向き（ラジアン）
+		float Deg = XMConvertToDegrees(Rad);	//対象への向き（度）
+		transform_.rotate_.y = Deg + 180;
+	}
+}
+
+
+void Enemy::DisideDirectionRandom()
+{
+	transform_.rotate_.y = rand() % 360 - 180;
+}
+
+void Enemy::Move(float moveSpeed)
+{
+	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);//XMVECTORへの読み
+	XMMATRIX matRot = XMMatrixRotationRollPitchYaw(0, XMConvertToRadians(transform_.rotate_.y), 0);
+	XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
+	vPos = vPos + moveSpeed * vMove;
+	XMStoreFloat3(&transform_.position_, vPos);
 }
 
 void Enemy::SnapToGround(float height)

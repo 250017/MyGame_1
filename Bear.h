@@ -12,11 +12,12 @@ public:
     void Release() override;
 	void OnCollision(GameObject* pTarget) override;
 private:
-	void DecideDistinationPos();
     int hModel_;
-    int timer_;
     float moveSpeed_;
     float bearHeight_;
+    bool findPlayer_;
+    bool nearPlayer_;
+
 	XMFLOAT3 distinationPos_;
     const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
 

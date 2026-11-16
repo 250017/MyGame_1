@@ -1,6 +1,7 @@
 #pragma once
 #pragma once
 #include "Engine/GameObject.h"
+#include "Player.h"
 
 
 class Enemy : public GameObject
@@ -12,13 +13,24 @@ public:
 	void Update() override;
 	void Draw() override;
 	void Release() override;
-	bool IsFindPlayer();
+	bool IsFind(GameObject pTarget);
+	bool IsPlayerNearby();
 protected:
-	void Move(XMFLOAT3 distinationPos, float moveSpeed);
+	void DistinationMove(XMFLOAT3 distinationPos, float moveSpeed);
+	void DisideDirection(GameObject* pTarget);	//目的のオブジェクトへの方向を決定
+	void DisideEscapeDirection(GameObject*pTarget);
+	void DisideDirectionRandom();	//ランダムに方向を設定
+	void Move(float moveSpeed);
 	void SnapToGround(float height);
+
+	float timer_;
+	bool DisidedDirection_;
 private:
 	const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
 
+	Player* player;
+
+	
 	bool IsArriveDistination;
 	bool IsMove;
 

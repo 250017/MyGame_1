@@ -19,7 +19,7 @@ namespace
 	const float WINDOW_HEIGHT = 720.0f;
 
 	const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
-	const float MoveSpeed = 0.1f; // 移動速度の調整
+	const float MoveSpeed = 0.5f; // 移動速度の調整
 
 	
 
