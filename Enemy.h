@@ -2,12 +2,13 @@
 #pragma once
 #include "Engine/GameObject.h"
 #include "Player.h"
+#include <string>
 
 
 class Enemy : public GameObject
 {
 public:
-	Enemy(GameObject* pParent);
+	Enemy(GameObject* parent, const std::string& name);;
 	~Enemy();
 	void Initialize() override;
 	void Update() override;

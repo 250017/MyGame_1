@@ -4,7 +4,7 @@
 #include "Player.h"
 
 Rabbit::Rabbit(GameObject* pParent)
-	:Enemy(pParent)
+	:Enemy(pParent, "Rabbit")
 {
 }
 

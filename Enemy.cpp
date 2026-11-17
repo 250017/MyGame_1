@@ -13,10 +13,9 @@ namespace
 	
 }
 
-Enemy::Enemy(GameObject* pParent)
+Enemy::Enemy(GameObject* pParent, const std::string& name)
+	: GameObject(pParent, name)
 {
-	
-
 }
 
 Enemy::~Enemy()
@@ -79,10 +78,14 @@ bool Enemy::IsFindTarget(GameObject* pTarget)
 
 bool Enemy::IsTargetNearby(GameObject* pTarget)
 {
-	XMFLOAT3 pTargetPos = pTarget->GetPosition();
-	float distance = (pTargetPos.x - transform_.position_.x) * (pTargetPos.x - transform_.position_.x) +
-		(pTargetPos.z - transform_.position_.z) * (pTargetPos.z - transform_.position_.z);
-	if (distance < 400.0f) return true;
+	if (pTarget != nullptr)
+	{
+		XMFLOAT3 pTargetPos = pTarget->GetPosition();
+		float distance = (pTargetPos.x - transform_.position_.x) * (pTargetPos.x - transform_.position_.x) +
+			(pTargetPos.z - transform_.position_.z) * (pTargetPos.z - transform_.position_.z);
+		if (distance < 400.0f) return true;
+		else return false;
+	}
 	else return false;
 }
 

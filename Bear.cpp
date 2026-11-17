@@ -3,10 +3,12 @@
 #include <DirectXMath.h>
 #include "Player.h"
 #include "Rabbit.h"
+#include "Engine/Debug.h"
 
 
-Bear::Bear(GameObject* pParent)
-	:Enemy(pParent)
+
+Bear::Bear(GameObject* pParent) :
+	Enemy(pParent, "Bear")
 {
 }
 
@@ -17,14 +19,17 @@ Bear::~Bear()
 void Bear::Initialize()
 {
 	Enemy::Initialize();
+	transform_.position_ = { 10, 0, 0 };
 	hModel_ = Model::Load("Enemy.fbx");
-	moveSpeed_ = 0.1f;
+	moveSpeed_ = 0.2f;
 	bearHeight_ = 2.0f;
 	IsArriveDistination = false;
 	IsMove = false;
 	distinationPos_ = XMFLOAT3(0.0f, 0.0f, 0.0f);
 	findPlayer_ = false;
+	findRabbit_ = false;
 	nearPlayer_ = false;
+	nearRabbit_ = false;
 
 	timer_ = 0;
 	DisidedDirection_ = false;
@@ -37,11 +42,26 @@ void Bear::Initialize()
 void Bear::Update()
 {
 	timer_++;
-	if (Enemy::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
-	else findPlayer_ = false;
-	if (Enemy::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
-	else nearPlayer_ = false;
-	if (findPlayer_ && nearPlayer_)
+	if (FindObject("Player"))
+	{
+		if (Enemy::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
+		else findPlayer_ = false;
+		if (Enemy::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
+		else nearPlayer_ = false;
+	}
+	if (Enemy::IsFindTarget(FindObject("Rabbit"))) findRabbit_ = true;
+	else findRabbit_ = false;
+	if (Enemy::IsTargetNearby(FindObject("Rabbit"))) nearRabbit_ = true;
+	else nearRabbit_ = false;
+	Debug::Log(findRabbit_, true);
+	Debug::Log(nearRabbit_, true);
+	Debug::Log(nearPlayer_, true);
+	if (findRabbit_ && nearRabbit_)
+	{
+		Enemy::DisideDirection(FindObject("Rabbit"));
+		Enemy::Move(moveSpeed_);
+	}
+	else if (findPlayer_ && nearPlayer_)
 	{
 		Enemy::DisideDirection(FindObject("Player"));
 		Enemy::Move(moveSpeed_);
