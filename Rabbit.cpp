@@ -39,7 +39,7 @@ void Rabbit::Update()
 	timer_++;
 	if (Enemy::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
 	else findPlayer_ = false;
-	if (Enemy::IsPlayerNearby()) nearPlayer_ = true;
+	if (Enemy::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
 	else nearPlayer_ = false;
 	if (findPlayer_ && nearPlayer_)
 	{

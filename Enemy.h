@@ -14,7 +14,7 @@ public:
 	void Draw() override;
 	void Release() override;
 	bool IsFindTarget(GameObject* pTarget);
-	bool IsPlayerNearby();
+	bool IsTargetNearby(GameObject* pTarget);
 protected:
 	void DistinationMove(XMFLOAT3 distinationPos, float moveSpeed);
 	void DisideDirection(GameObject* pTarget);	//目的のオブジェクトへの方向を決定

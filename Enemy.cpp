@@ -77,11 +77,11 @@ bool Enemy::IsFindTarget(GameObject* pTarget)
 	else return false;
 }
 
-bool Enemy::IsPlayerNearby()
+bool Enemy::IsTargetNearby(GameObject* pTarget)
 {
-	XMFLOAT3 playerPos = player->GetPosition();
-	float distance = (playerPos.x - transform_.position_.x) * (playerPos.x - transform_.position_.x) +
-		(playerPos.z - transform_.position_.z) * (playerPos.z - transform_.position_.z);
+	XMFLOAT3 pTargetPos = pTarget->GetPosition();
+	float distance = (pTargetPos.x - transform_.position_.x) * (pTargetPos.x - transform_.position_.x) +
+		(pTargetPos.z - transform_.position_.z) * (pTargetPos.z - transform_.position_.z);
 	if (distance < 400.0f) return true;
 	else return false;
 }
