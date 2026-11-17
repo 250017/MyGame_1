@@ -13,7 +13,7 @@ public:
 	void Update() override;
 	void Draw() override;
 	void Release() override;
-	bool IsFind(GameObject pTarget);
+	bool IsFindTarget(GameObject* pTarget);
 	bool IsPlayerNearby();
 protected:
 	void DistinationMove(XMFLOAT3 distinationPos, float moveSpeed);

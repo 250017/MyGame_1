@@ -62,13 +62,13 @@ void Enemy::Release()
 //	}
 //}
 
-bool Enemy::IsFindPlayer(GameObject pTarget)
+bool Enemy::IsFindTarget(GameObject* pTarget)
 {
-	if (player != nullptr)
+	if (pTarget != nullptr)
 	{
-		XMFLOAT3 playerPos = player->GetPosition();
-		float ToPlayer = XMConvertToDegrees(atan2(playerPos.x - transform_.position_.x, playerPos.z - transform_.position_.z));
-		float modifyDirection = ToPlayer - transform_.rotate_.y;
+		XMFLOAT3 pTargetPos = pTarget->GetPosition();
+		float ToTarget = XMConvertToDegrees(atan2(pTargetPos.x - transform_.position_.x, pTargetPos.z - transform_.position_.z));
+		float modifyDirection = ToTarget - transform_.rotate_.y;
 		if (modifyDirection > 180.0f) modifyDirection = (modifyDirection - 360.0f);
 		if (modifyDirection < -180.0f) modifyDirection = (modifyDirection + 360.0f);
 		if (abs(modifyDirection) < 75.0f)  return true;

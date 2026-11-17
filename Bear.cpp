@@ -37,7 +37,7 @@ void Bear::Initialize()
 void Bear::Update()
 {
 	timer_++;
-	if (Enemy::IsFindPlayer()) findPlayer_ = true;
+	if (Enemy::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
 	else findPlayer_ = false;
 	if (Enemy::IsPlayerNearby()) nearPlayer_ = true;
 	else nearPlayer_ = false;
