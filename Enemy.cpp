@@ -36,7 +36,7 @@ void Enemy::Initialize()
 	player = static_cast<Player*>(FindObject("Player"));
 
 
-	IsArriveDistination = false;
+	IsArriveTarget = false;
 	IsMove = false;
 }
 
@@ -83,31 +83,34 @@ bool Enemy::IsTargetNearby(GameObject* pTarget)
 		XMFLOAT3 pTargetPos = pTarget->GetPosition();
 		float distance = (pTargetPos.x - transform_.position_.x) * (pTargetPos.x - transform_.position_.x) +
 			(pTargetPos.z - transform_.position_.z) * (pTargetPos.z - transform_.position_.z);
-		if (distance < 400.0f) return true;
+		if (distance < 900.0f) return true;
 		else return false;
 	}
 	else return false;
 }
 
-void Enemy::DistinationMove(XMFLOAT3 distinationPos, float moveSpeed)
+void Enemy::MoveToTarget(GameObject* pTarget, float moveSpeed)
 {	
-
-	if (abs(distinationPos.x - transform_.position_.x) < 2.0f && abs(distinationPos.z - transform_.position_.z) < 2.0f)
+	if (pTarget != nullptr)
 	{
-		IsArriveDistination = true;
-	}
-	else IsArriveDistination = false;
-	//目的地に到達していなければ移動する
-	if (!IsArriveDistination)
-	{
-		XMVECTOR vPos = XMLoadFloat3(&transform_.position_);//XMVECTORへの読み
-		float ToDestinationRad = atan2(distinationPos.x - transform_.position_.x, distinationPos.z - transform_.position_.z);
-		float ToDestinationDeg = XMConvertToDegrees(ToDestinationRad);
-		transform_.rotate_.y = ToDestinationDeg;
-		XMMATRIX matRot = XMMatrixRotationRollPitchYaw(0, XMConvertToRadians(transform_.rotate_.y), 0);
-		XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
-		vPos = vPos + moveSpeed * vMove;
-		XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
+		XMFLOAT3 pTargetPos = pTarget->GetPosition();
+		if (abs(pTargetPos.x - transform_.position_.x) < 2.0f && abs(pTargetPos.z - transform_.position_.z) < 2.0f)
+		{
+			IsArriveTarget = true;
+		}
+		else IsArriveTarget = false;
+		//目的地に到達していなければ移動する
+		if (!IsArriveTarget)
+		{
+			XMVECTOR vPos = XMLoadFloat3(&transform_.position_);//XMVECTORへの読み
+			float ToDestinationRad = atan2(pTargetPos.x - transform_.position_.x, pTargetPos.z - transform_.position_.z);
+			float ToDestinationDeg = XMConvertToDegrees(ToDestinationRad);
+			transform_.rotate_.y = ToDestinationDeg;
+			XMMATRIX matRot = XMMatrixRotationRollPitchYaw(0, XMConvertToRadians(transform_.rotate_.y), 0);
+			XMVECTOR vMove = XMVector3TransformCoord(vFront, matRot);
+			vPos = vPos + moveSpeed * vMove;
+			XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
+		}
 	}
 }
 

@@ -34,6 +34,8 @@ void Bear::Initialize()
 	timer_ = 0;
 	DisidedDirection_ = false;
 
+	HP = 100;
+
 	Collider* collider = new SphereCollider({ 0.0f, bearHeight_, 0.0f }, 1.8f);
 	AddCollider(collider);//コライダーに追加
 
@@ -49,6 +51,13 @@ void Bear::Update()
 		if (Enemy::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
 		else nearPlayer_ = false;
 	}
+	if (FindObject("Mushroom"))
+	{
+		if (Enemy::IsFindTarget(FindObject("Mushroom"))) findMushroom_ = true;
+		else findMushroom_ = false;
+		if (Enemy::IsTargetNearby(FindObject("Mushroom"))) nearMushroom_ = true;
+		else nearMushroom_ = false;
+	}
 	if (Enemy::IsFindTarget(FindObject("Rabbit"))) findRabbit_ = true;
 	else findRabbit_ = false;
 	if (Enemy::IsTargetNearby(FindObject("Rabbit"))) nearRabbit_ = true;
@@ -56,15 +65,17 @@ void Bear::Update()
 	Debug::Log(findRabbit_, true);
 	Debug::Log(nearRabbit_, true);
 	Debug::Log(nearPlayer_, true);
-	if (findRabbit_ && nearRabbit_)
+	if (findMushroom_ && nearMushroom_ && HP <= 50)
 	{
-		Enemy::DisideDirection(FindObject("Rabbit"));
-		Enemy::Move(moveSpeed_);
+		Enemy::MoveToTarget(FindObject("Mushroom"), moveSpeed_);
+	}
+	else if (findRabbit_ && nearRabbit_)
+	{
+		Enemy::MoveToTarget(FindObject("Rabbit"), moveSpeed_);
 	}
 	else if (findPlayer_ && nearPlayer_)
 	{
-		Enemy::DisideDirection(FindObject("Player"));
-		Enemy::Move(moveSpeed_);
+		Enemy::MoveToTarget(FindObject("Player"), moveSpeed_);
 	}
 	else
 	{	
@@ -84,6 +95,7 @@ void Bear::Update()
 		else timer_ = 0;
 
 	}
+	if (HP <= 0) KillMe();
 	Enemy::SnapToGround(bearHeight_);
 }
 
@@ -103,7 +115,13 @@ void Bear::OnCollision(GameObject* pTarget)
 	if (pTarget->GetObjectName() == "Arrow")
 	{
 		// 当たった時の処理
-		KillMe();
+		HP = HP - 50;
+		pTarget->KillMe();
+	}
+	if (pTarget->GetObjectName() == "Mushroom")
+	{
+		// 当たった時の処理
+		HP = HP + 50;
 		pTarget->KillMe();
 	}
 }

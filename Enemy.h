@@ -17,7 +17,7 @@ public:
 	bool IsFindTarget(GameObject* pTarget);
 	bool IsTargetNearby(GameObject* pTarget);
 protected:
-	void DistinationMove(XMFLOAT3 distinationPos, float moveSpeed);
+	void MoveToTarget(GameObject* pTarget, float moveSpeed); //対象まで移動する関数
 	void DisideDirection(GameObject* pTarget);	//目的のオブジェクトへの方向を決定
 	void DisideEscapeDirection(GameObject*pTarget);
 	void DisideDirectionRandom();	//ランダムに方向を設定
@@ -25,6 +25,7 @@ protected:
 	void SnapToGround(float height);
 
 	float timer_;
+	int HP;
 	bool DisidedDirection_;
 private:
 	const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
@@ -32,7 +33,7 @@ private:
 	Player* player;
 
 	
-	bool IsArriveDistination;
+	bool IsArriveTarget;
 	bool IsMove;
 
 };

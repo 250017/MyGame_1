@@ -28,6 +28,7 @@ void Rabbit::Initialize()
 	DisidedDirection_ = false;
 
 	transform_.scale_ = XMFLOAT3(2.0f, 2.0f, 2.0f);
+	HP = 50;
 
 	Collider* collider = new SphereCollider({ 0.0f, RabbitHeight_, 0.0f }, 1.0f);
 	AddCollider(collider);//コライダーに追加

@@ -17,8 +17,11 @@ private:
     float bearHeight_;
     bool findPlayer_;
     bool findRabbit_;
+    bool findMushroom_;
+  
     bool nearPlayer_;
     bool nearRabbit_;
+    bool nearMushroom_;
 
 	XMFLOAT3 distinationPos_;
     const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
