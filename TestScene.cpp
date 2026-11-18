@@ -34,6 +34,7 @@ void TestScene::Initialize()
 	Instantiate<Mushroom>(this);
 	Instantiate<Rabbit>(this);
 	
+	hModel_ = Model::Load("Tree/Trees.fbx");
 }
 
 //çXêV
@@ -45,7 +46,7 @@ void TestScene::Update()
 //ï`âÊ
 void TestScene::Draw()
 {
-	
+	Model::Draw(hModel_, 1);
 	
 }
 
