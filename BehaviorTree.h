@@ -22,12 +22,18 @@ class BTNode
 		virtual ~BTNode();
 };
 
-vector <function<NodeStatus>> children_;
-
-class Sequence
+class Sequence : public BTNode
 {
-	for (int i = 0; i < children_.size(); i++)
-	{
 
+	vector <function<NodeStatus>> children_;
+
+	NodeStatus Tick() override
+	{
+		for (int i = 0; i < children_.size(); i++)
+		{
+			auto&chiled = children_[i];
+			//NodeStatus status = children_->Tick();
+		}
 	}
+	
 };
