@@ -12,7 +12,8 @@ public:
     void Release() override;
 	void OnCollision(GameObject* pTarget) override;
 private:
-    int hModel_;
+    int hModel_1;
+    int hModel_2;
     float moveSpeed_;
     float bearHeight_;
     bool findPlayer_;

@@ -20,7 +20,8 @@ void Bear::Initialize()
 {
 	Enemy::Initialize();
 	transform_.position_ = { 10, 0, 0 };
-	hModel_ = Model::Load("Enemy.fbx");
+	hModel_1 = Model::Load("Bear_1.fbx");
+	hModel_2 = Model::Load("Bear_2.fbx");
 	moveSpeed_ = 0.2f;
 	bearHeight_ = 2.0f;
 	IsArriveDistination = false;
@@ -101,8 +102,10 @@ void Bear::Update()
 
 void Bear::Draw()
 {
-	Model::SetTransform(hModel_, transform_);
-	Model::Draw(hModel_);
+	Model::SetTransform(hModel_1, transform_);
+	Model::SetTransform(hModel_2, transform_);
+	if (HP > 50) Model::Draw(hModel_1);
+	else Model::Draw(hModel_2);
 	CollisionDraw();
 }
 
