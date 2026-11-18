@@ -16,6 +16,8 @@ public:
 	void Release() override;
 	bool IsFindTarget(GameObject* pTarget);
 	bool IsTargetNearby(GameObject* pTarget);
+	bool IsDead();
+	void CanDelete_();//消せるようにする
 protected:
 	void MoveToTarget(GameObject* pTarget, float moveSpeed); //対象まで移動する関数
 	void DisideDirection(GameObject* pTarget);	//目的のオブジェクトへの方向を決定
@@ -27,6 +29,9 @@ protected:
 	float timer_;
 	int HP;
 	bool DisidedDirection_;
+
+	bool IsDead_; //死んでいるか
+	bool canDelete_; //消せるか
 private:
 	const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
 

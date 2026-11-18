@@ -19,7 +19,7 @@ Bear::~Bear()
 void Bear::Initialize()
 {
 	Enemy::Initialize();
-	transform_.position_ = { 10, 0, 0 };
+	transform_.position_ = { static_cast<float>(rand() % 50 - 25), 0, static_cast<float>(rand() % 50 - 25) };
 	hModel_1 = Model::Load("Bear_1.fbx");
 	hModel_2 = Model::Load("Bear_2.fbx");
 	moveSpeed_ = 0.2f;

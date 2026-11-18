@@ -35,6 +35,8 @@ void Enemy::Initialize()
 	player = nullptr;
 	player = static_cast<Player*>(FindObject("Player"));
 
+	IsDead_ = false;
+	canDelete_ = false;
 
 	IsArriveTarget = false;
 	IsMove = false;
@@ -87,6 +89,17 @@ bool Enemy::IsTargetNearby(GameObject* pTarget)
 		else return false;
 	}
 	else return false;
+}
+
+bool Enemy::IsDead()
+{
+	if (IsDead_) return true;
+	return false;
+}
+
+void Enemy::CanDelete_()
+{
+	canDelete_ = true;
 }
 
 void Enemy::MoveToTarget(GameObject* pTarget, float moveSpeed)

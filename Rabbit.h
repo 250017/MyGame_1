@@ -17,9 +17,13 @@ private:
     float RabbitHeight_;
     bool findPlayer_;
     bool nearPlayer_;
+    bool nearBear_;
+    bool findBear_;
 
     XMFLOAT3 distinationPos_;
     const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
+
+
 
     bool IsArriveDistination;
     bool IsMove;
