@@ -25,7 +25,7 @@ public:
     NodeStatus IsTargetInAttackRange(GameObject* pTarget_Enemy);
 
 
-    GameObject MostNearTarget
+    GameObject MostNearTarget();
 private:
     int hModel_;
     float moveSpeed_;

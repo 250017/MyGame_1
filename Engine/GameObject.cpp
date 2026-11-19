@@ -148,6 +148,33 @@ GameObject * GameObject::FindChildObject(const std::string & name)
 
 
 
+//一番近いオブジェクトを返す
+GameObject* GameObject::MostNearObject(ObjectType type)
+{
+	GameObject* obj;
+
+	//自分の親の子供がいないなら終わり
+	if (this->GetParent()->childList_.empty())
+		return nullptr;
+
+	//イテレータ
+	auto it = this->GetParent()->childList_.begin();	//先頭
+	auto end = this->GetParent()->childList_.end();	//末尾
+
+	//子オブジェクトから探す
+	while (it != end) {
+		//同じ名前のオブジェクトを見つけたら次へ
+		if ((*it)->GetObjectName() == this->GetObjectName())
+			break;
+
+		//そのオブジェクトとの距離を求める
+		
+
+		//次の子へ
+		it++;
+	}
+
+}
 
 //オブジェクトの名前を取得
 const std::string& GameObject::GetObjectName(void) const

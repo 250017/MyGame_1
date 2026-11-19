@@ -105,7 +105,8 @@ public:
 	//戻値：見つけたオブジェクトのアドレス
 	GameObject* FindObject(const std::string& name) { return GetRootJob()->FindChildObject(name); }
 
-	//自分から一番近いオブジェクトを返す関数
+	//自分から一番近いObjectType内のオブジェクトを返す関数
+	GameObject* MostNearObject(ObjectType type);
 
 
 
