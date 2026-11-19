@@ -145,6 +145,10 @@ GameObject * GameObject::FindChildObject(const std::string & name)
 	return nullptr;
 }
 
+
+
+
+
 //オブジェクトの名前を取得
 const std::string& GameObject::GetObjectName(void) const
 {

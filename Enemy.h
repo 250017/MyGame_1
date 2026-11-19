@@ -8,7 +8,7 @@
 class Enemy : public GameObject
 {
 public:
-	Enemy(GameObject* parent, const std::string& name);;
+	Enemy(GameObject* parent, const std::string& name, ObjectType type);;
 	~Enemy();
 	void Initialize() override;
 	void Update() override;

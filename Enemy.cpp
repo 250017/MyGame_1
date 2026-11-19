@@ -13,8 +13,8 @@ namespace
 	
 }
 
-Enemy::Enemy(GameObject* pParent, const std::string& name)
-	: GameObject(pParent, name)
+Enemy::Enemy(GameObject* pParent, const std::string& name, ObjectType type)
+	: GameObject(pParent, name, type)
 {
 }
 

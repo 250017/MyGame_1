@@ -1,5 +1,7 @@
 #pragma once
 #include "Enemy.h"
+#include "BehaviorTree.h"
+
 class Rabbit :
     public Enemy
 {
@@ -11,6 +13,19 @@ public:
     void Draw() override;
     void Release() override;
     void OnCollision(GameObject* pTarget) override;
+
+    NodeStatus Die();
+    NodeStatus Flee();
+    NodeStatus Eat();
+    NodeStatus Wander();
+
+    NodeStatus IsHealthBelowHalf();
+    NodeStatus HasFoundEnemy(GameObject* pTarget_Enemy);
+    NodeStatus HasFoundFood(GameObject* pTarget_Food);
+    NodeStatus IsTargetInAttackRange(GameObject* pTarget_Enemy);
+
+
+    GameObject MostNearTarget
 private:
     int hModel_;
     float moveSpeed_;

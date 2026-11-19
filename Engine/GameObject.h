@@ -12,6 +12,15 @@
 
 using namespace DirectX;
 
+//オブジェクトのタイプを指定
+enum class ObjectType
+{
+	Player,
+	Animal,
+	Plant,
+	Food
+};
+
 
 //-----------------------------------------------------------
 //全てのゲームオブジェクト（シーンも含めて）が継承するインターフェース
@@ -36,6 +45,9 @@ public:
 	GameObject();
 	GameObject(GameObject* parent);
 	GameObject(GameObject* parent, const std::string& name);
+
+	///オブジェクトの種類も指定したい
+	GameObject(GameObject* paren, const std::string& name, ObjectType type);
 
 	//デストラクタ
 	virtual ~GameObject();
@@ -92,6 +104,10 @@ public:
 	//引数：検索する名前
 	//戻値：見つけたオブジェクトのアドレス
 	GameObject* FindObject(const std::string& name) { return GetRootJob()->FindChildObject(name); }
+
+	//自分から一番近いオブジェクトを返す関数
+
+
 
 	//オブジェクトの名前を取得
 	//戻値：名前

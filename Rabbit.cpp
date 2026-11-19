@@ -10,7 +10,7 @@ namespace
 	Meat* meat;
 }
 Rabbit::Rabbit(GameObject* pParent)
-	:Enemy(pParent, "Rabbit")
+	:Enemy(pParent, "Rabbit", ObjectType::Animal)
 {
 }
 
@@ -44,6 +44,20 @@ void Rabbit::Initialize()
 
 	Collider* collider = new SphereCollider({ 0.0f, RabbitHeight_, 0.0f }, 1.0f);
 	AddCollider(collider);//コライダーに追加
+
+	//ビヘイビアツリーへの登録
+	//Selector
+	Selector* selector = new Selector();
+	selector->AddChild([this]()->NodeStatus { return this->Die();}); //後から実行するように登録
+	selector->AddChild([this]()->NodeStatus { return this->Flee();});
+	selector->AddChild([this]()->NodeStatus { return this->Eat();});
+	selector->AddChild([this]()->NodeStatus { return this->Wander();});
+
+	//Sequence
+	Sequence* sequence = new Sequence();
+	sequence->AddChild([this]()->NodeStatus { return this->IsHealthBelowHalf();});
+	sequence->AddChild([this]()->NodeStatus { return this->}
+
 
 }
 
