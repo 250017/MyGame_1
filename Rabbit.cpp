@@ -3,6 +3,7 @@
 #include <DirectXMath.h>
 #include "Player.h"
 #include "Meat.h"
+#include "ObjectList.h"
 
 
 namespace
@@ -56,7 +57,7 @@ void Rabbit::Initialize()
 	//Sequence
 	Sequence* sequence = new Sequence();
 	sequence->AddChild([this]()->NodeStatus { return this->IsHealthBelowHalf();});
-	sequence->AddChild([this]()->NodeStatus { return this->}
+	sequence->AddChild([this]()->NodeStatus { return this->HasFoundEnemy(Enemy::FindNearestVisibleTarget(ObjectList::GetAnimals()));});
 
 
 }

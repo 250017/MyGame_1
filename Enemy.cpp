@@ -72,7 +72,7 @@ bool Enemy::IsFindTarget(GameObject* pTarget)
 		float modifyDirection = ToTarget - transform_.rotate_.y;
 		if (modifyDirection > 180.0f) modifyDirection = (modifyDirection - 360.0f);
 		if (modifyDirection < -180.0f) modifyDirection = (modifyDirection + 360.0f);
-		if (abs(modifyDirection) < 75.0f)  return true;
+		if (abs(modifyDirection) < halfViewAngle_)  return true;
 		else return false;
 	}
 	else return false;
@@ -85,7 +85,7 @@ bool Enemy::IsTargetNearby(GameObject* pTarget)
 		XMFLOAT3 pTargetPos = pTarget->GetPosition();
 		float distance = (pTargetPos.x - transform_.position_.x) * (pTargetPos.x - transform_.position_.x) +
 			(pTargetPos.z - transform_.position_.z) * (pTargetPos.z - transform_.position_.z);
-		if (distance < 900.0f) return true;
+		if (distance < viewDistance_) return true;
 		else return false;
 	}
 	else return false;
@@ -183,4 +183,35 @@ void Enemy::SnapToGround(float height)
 		transform_.position_.y = transform_.position_.y + (height - data.dist);
 		//レイの発射位置から、地面までの距離を引く
 	}
+}
+
+GameObject* Enemy::FindNearestVisibleTarget(vector<GameObject*> objectList)
+{
+	vector<GameObject*> viewObjectList = {};//まず見えているオブジェクトをまとめる
+	GameObject* object = nullptr;
+	for (int i = 0; i < objectList.size(); i++)
+	{
+		if (objectList[i] == this) break;
+		//見えている時だけ追加
+		if (Enemy::IsFindTarget(objectList[i]))
+			viewObjectList.push_back(objectList[i]);
+		//見えていない時は何もしない
+	}
+	//見えているオブジェクトの中で自分から一番距離が近いものを見つける
+	object = viewObjectList[0];//とりあえず一番最初を入れておく
+	if (object != nullptr)
+	{
+		for (int i = 1; i < viewObjectList.size(); i++)
+		{
+			XMFLOAT3 pos_1 = object->GetPosition();
+			XMFLOAT3 pos_2 = viewObjectList[i]->GetPosition();
+			float distance_1 = (pos_1.x - transform_.position_.x) * (pos_1.x - transform_.position_.x)
+				+ (pos_1.z - transform_.position_.z) * (pos_1.z - transform_.position_.z);
+			float distance_2 = (pos_2.x - transform_.position_.x) * (pos_2.x - transform_.position_.x)
+				+ (pos_2.z - transform_.position_.z) * (pos_2.z - transform_.position_.z);
+			if (distance_1 > distance_2) object = viewObjectList[i];
+		}
+	}
+
+	return object;
 }

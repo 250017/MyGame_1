@@ -26,12 +26,18 @@ protected:
 	void Move(float moveSpeed);
 	void SnapToGround(float height);
 
+	//受け取ったリストを調査して視界に入っている一番距離が近いオブジェクトのポインタを返す
+	GameObject* FindNearestVisibleTarget(vector<GameObject*> objectList);
+
 	float timer_;
 	int HP;
 	bool DisidedDirection_;
 
 	bool IsDead_; //死んでいるか
 	bool canDelete_; //消せるか
+
+	float halfViewAngle_; //視野角の半分
+	float viewDistance_; //見える距離
 private:
 	const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
 

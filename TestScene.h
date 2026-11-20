@@ -1,5 +1,9 @@
 #pragma once
 #include "Engine/GameObject.h"
+#include "BehaviorTree.h"
+#include <vector>
+
+using namespace std;
 
 //テストシーンを管理するクラス
 class TestScene : public GameObject
@@ -20,6 +24,13 @@ public:
 
 	//開放
 	void Release() override;
+
+
+	
+
 private:
+	
 	int hModel_;
+
+
 };

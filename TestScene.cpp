@@ -7,6 +7,7 @@
 #include "Ground.h"
 #include "Mushroom.h"
 #include "Rabbit.h"
+#include "ObjectList.h"
 
 namespace
 {
@@ -16,6 +17,7 @@ namespace
 	//ÉJÉÅÉâÇÃíçéãì_
 	const XMFLOAT3 CAMERA_INIT_TARGET = { 0.0f, 0.0f, 0.0f };
 
+	
 }
 
 
@@ -29,10 +31,10 @@ TestScene::TestScene(GameObject * parent)
 void TestScene::Initialize()
 {
 	Instantiate<Player>(this);
-	Instantiate<Bear>(this);
+	ObjectList::AddAnimal(Instantiate<Bear>(this));
 	Instantiate<Ground>(this);
-	Instantiate<Mushroom>(this);
-	Instantiate<Rabbit>(this);
+	ObjectList::AddFood(Instantiate<Mushroom>(this));
+	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 	
 	hModel_ = Model::Load("Tree/Trees.fbx");
 }
@@ -54,3 +56,4 @@ void TestScene::Draw()
 void TestScene::Release()
 {
 }
+
