@@ -43,5 +43,10 @@ private:
     bool IsArriveDistination;
     bool IsMove;
 
+    //selector
+    Selector* selector_ = new Selector();
+    //sequence
+    Sequence* sequence_ = new Sequence();
+
 };
 

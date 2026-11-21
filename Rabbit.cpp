@@ -47,59 +47,63 @@ void Rabbit::Initialize()
 	AddCollider(collider);//コライダーに追加
 
 	//ビヘイビアツリーへの登録
-	//Selector
-	Selector* selector = new Selector();
-	selector->AddChild([this]()->NodeStatus { return this->Die();}); //後から実行するように登録
-	selector->AddChild([this]()->NodeStatus { return this->Flee();});
-	selector->AddChild([this]()->NodeStatus { return this->Eat();});
-	selector->AddChild([this]()->NodeStatus { return this->Wander();});
 
 	//Sequence
-	Sequence* sequence = new Sequence();
-	sequence->AddChild([this]()->NodeStatus { return this->IsHealthBelowHalf();});
-	sequence->AddChild([this]()->NodeStatus { return this->HasFoundEnemy(Enemy::FindNearestVisibleTarget(ObjectList::GetAnimals()));});
+	sequence_->AddChild([this]()->NodeStatus { return this->IsHealthBelowHalf();}); //後から実行するように登録
+	sequence_->AddChild([this]()->NodeStatus { return this->HasFoundEnemy(Enemy::FindNearestVisibleTarget(ObjectList::GetAnimals()));});
+	sequence_->AddChild([this]()->NodeStatus { return this->HasFoundFood(Enemy::FindNearestVisibleTarget(ObjectList::GetFoods()));});
+	sequence_->AddChild([this]()->NodeStatus { return this->IsTargetInAttackRange(Enemy::FindNearestVisibleTarget(ObjectList::GetAnimals()));});
 
 
+	//Selector
+	selector_->AddChild([this]()->NodeStatus { return sequence_->UpdateNode();});
+	selector_->AddChild([this]()->NodeStatus { return this->Die();}); 
+	selector_->AddChild([this]()->NodeStatus { return this->Flee();});
+	selector_->AddChild([this]()->NodeStatus { return this->Eat();});
+	selector_->AddChild([this]()->NodeStatus { return this->Wander();});
 }
 
 void Rabbit::Update()
 {
 	timer_++;
-	if (Enemy::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
-	else findPlayer_ = false;
-	if (Enemy::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
-	else nearPlayer_ = false;
-	if (Enemy::IsFindTarget(FindObject("Rabbit"))) findBear_ = true;
-	else findBear_ = false;
-	if (Enemy::IsTargetNearby(FindObject("Rabbit"))) nearBear_ = true;
-	else nearBear_ = false;
-	if (findBear_ && nearBear_)
-	{
-		timer_ = 120;
-		Enemy::DisideEscapeDirection(FindObject("Bear"));
-		Enemy::Move(moveSpeed_);
-	}
-	else if (findPlayer_ && nearPlayer_)
-	{
-		timer_ = 120;
-		Enemy::DisideEscapeDirection(FindObject("Player"));
-		Enemy::Move(moveSpeed_);
-	}
-	else
-	{
-		if (timer_ / 60 < 2) DisidedDirection_ = false;
-		else if (timer_ / 60 < 8)
-		{
-			if (!DisidedDirection_)
-			{
-				Enemy::DisideDirectionRandom();
-				DisidedDirection_ = true;
-			}
-			Enemy::Move(moveSpeed_);
-		}
-		else timer_ = 0;
+	//if (Enemy::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
+	//else findPlayer_ = false;
+	//if (Enemy::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
+	//else nearPlayer_ = false;
+	//if (Enemy::IsFindTarget(FindObject("Rabbit"))) findBear_ = true;
+	//else findBear_ = false;
+	//if (Enemy::IsTargetNearby(FindObject("Rabbit"))) nearBear_ = true;
+	//else nearBear_ = false;
+	//if (findBear_ && nearBear_)
+	//{
+	//	timer_ = 120;
+	//	Enemy::DisideEscapeDirection(FindObject("Bear"));
+	//	Enemy::Move(moveSpeed_);
+	//}
+	//else if (findPlayer_ && nearPlayer_)
+	//{
+	//	timer_ = 120;
+	//	Enemy::DisideEscapeDirection(FindObject("Player"));
+	//	Enemy::Move(moveSpeed_);
+	//}
+	//else
+	//{
+	//	if (timer_ / 60 < 2) DisidedDirection_ = false;
+	//	else if (timer_ / 60 < 8)
+	//	{
+	//		if (!DisidedDirection_)
+	//		{
+	//			Enemy::DisideDirectionRandom();
+	//			DisidedDirection_ = true;
+	//		}
+	//		Enemy::Move(moveSpeed_);
+	//	}
+	//	else timer_ = 0;
 
-	}
+	//}
+	selector_->UpdateNode();
+
+
 	Enemy::SnapToGround(RabbitHeight_);
 
 	if (HP <= 0) IsDead_ = true;
@@ -134,5 +138,60 @@ void Rabbit::OnCollision(GameObject* pTarget)
 	{
 		HP = HP - 50;
 	}
+}
+
+NodeStatus Rabbit::Die()
+{
+	KillMe();
+	return NodeStatus::Success;
+}
+
+NodeStatus Rabbit::Flee()
+{
+	timer_ = 120;
+	Enemy::DisideEscapeDirection(FindObject("Player"));
+	Enemy::Move(moveSpeed_);
+	return NodeStatus::Running;
+}
+
+NodeStatus Rabbit::Eat()
+{
+	return NodeStatus::Success;
+}
+
+NodeStatus Rabbit::Wander()
+{
+	if (timer_ / 60 < 2) DisidedDirection_ = false;
+	else if (timer_ / 60 < 8)
+	{
+		if (!DisidedDirection_)
+		{
+			Enemy::DisideDirectionRandom();
+			DisidedDirection_ = true;
+		}
+		Enemy::Move(moveSpeed_);
+	}
+	else timer_ = 0;
+	return NodeStatus::Running;
+}
+
+NodeStatus Rabbit::IsHealthBelowHalf()
+{
+	return NodeStatus();
+}
+
+NodeStatus Rabbit::HasFoundEnemy(GameObject* pTarget_Enemy)
+{
+	return NodeStatus();
+}
+
+NodeStatus Rabbit::HasFoundFood(GameObject* pTarget_Food)
+{
+	return NodeStatus();
+}
+
+NodeStatus Rabbit::IsTargetInAttackRange(GameObject* pTarget_Enemy)
+{
+	return NodeStatus();
 }
 

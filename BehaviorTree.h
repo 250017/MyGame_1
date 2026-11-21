@@ -12,7 +12,7 @@ enum NodeStatus
 {
 	Success,
 	Failure,
-	Runnning
+	Running
 };
 
 class BTNode
