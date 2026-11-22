@@ -35,13 +35,23 @@ void Rabbit::Initialize()
 	nearBear_ = false;
 
 	timer_ = 0;
+
+	
+
+	transform_.scale_ = XMFLOAT3(2.0f, 2.0f, 2.0f);
+	HP = 50;
 	DisidedDirection_ = false;
 
 	IsDead_ = false;
 	canDelete_ = false;
 
-	transform_.scale_ = XMFLOAT3(2.0f, 2.0f, 2.0f);
-	HP = 50;
+	halfViewAngle_ = 70;
+	viewDistance_ = 1600;
+	atackDixtance_ = 25;
+
+
+	pTargetEnemy_ = nullptr;
+	pTargetFood_ = nullptr;
 
 	Collider* collider = new SphereCollider({ 0.0f, RabbitHeight_, 0.0f }, 1.0f);
 	AddCollider(collider);//コライダーに追加
@@ -106,7 +116,7 @@ void Rabbit::Update()
 
 	Enemy::SnapToGround(RabbitHeight_);
 
-	if (HP <= 0) IsDead_ = true;
+	
 	if (IsDead_)
 	{
 		meat = Instantiate<Meat>(GetParent());
@@ -142,14 +152,14 @@ void Rabbit::OnCollision(GameObject* pTarget)
 
 NodeStatus Rabbit::Die()
 {
-	KillMe();
+	IsDead_ = true;
 	return NodeStatus::Success;
 }
 
 NodeStatus Rabbit::Flee()
 {
 	timer_ = 120;
-	Enemy::DisideEscapeDirection(FindObject("Player"));
+	Enemy::DisideEscapeDirection(pTargetEnemy_);
 	Enemy::Move(moveSpeed_);
 	return NodeStatus::Running;
 }
@@ -177,21 +187,31 @@ NodeStatus Rabbit::Wander()
 
 NodeStatus Rabbit::IsHealthBelowHalf()
 {
-	return NodeStatus();
+	if (HP <= 50) return NodeStatus::Success;
+	return NodeStatus::Failure;
 }
 
 NodeStatus Rabbit::HasFoundEnemy(GameObject* pTarget_Enemy)
 {
-	return NodeStatus();
+	pTargetEnemy_ = pTarget_Enemy;
+	if (pTargetEnemy_ != nullptr) return NodeStatus::Success;
+	return NodeStatus::Failure;
 }
 
 NodeStatus Rabbit::HasFoundFood(GameObject* pTarget_Food)
 {
-	return NodeStatus();
+	pTargetFood_ = pTarget_Food;
+	if (pTargetFood_ != nullptr) return NodeStatus::Success;
+	return NodeStatus::Failure;
 }
 
 NodeStatus Rabbit::IsTargetInAttackRange(GameObject* pTarget_Enemy)
 {
-	return NodeStatus();
+	pTargetEnemy_ = pTarget_Enemy;
+	XMFLOAT3 position = pTargetEnemy_->GetPosition();
+	float distance = (position.x - transform_.position_.x) * (position.x - transform_.position_.x)
+		+ (position.z - transform_.position_.z) * (position.z - transform_.position_.z);
+	if (pTargetEnemy_ != nullptr && distance <= atackDixtance_) return NodeStatus::Success;
+	return NodeStatus::Failure;
 }
 

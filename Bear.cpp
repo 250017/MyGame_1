@@ -7,8 +7,8 @@
 
 
 
-Bear::Bear(GameObject* pParent) :
-	Enemy(pParent, "Bear")
+Bear::Bear(GameObject* pParent) 
+	: Enemy(pParent, "Bear", ObjectType::Animal)
 {
 }
 

@@ -3,7 +3,9 @@
 #include "Engine/GameObject.h"
 #include "Player.h"
 #include <string>
+#include <vector>
 
+using namespace std;
 
 class Enemy : public GameObject
 {
@@ -38,6 +40,7 @@ protected:
 
 	float halfViewAngle_; //視野角の半分
 	float viewDistance_; //見える距離
+	float atackDixtance_; //攻撃出来る距離
 private:
 	const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
 

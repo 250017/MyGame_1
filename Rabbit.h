@@ -24,8 +24,6 @@ public:
     NodeStatus HasFoundFood(GameObject* pTarget_Food);
     NodeStatus IsTargetInAttackRange(GameObject* pTarget_Enemy);
 
-
-    GameObject MostNearTarget();
 private:
     int hModel_;
     float moveSpeed_;
@@ -48,5 +46,9 @@ private:
     //sequence
     Sequence* sequence_ = new Sequence();
 
+
+    //見つけたターゲット
+    GameObject* pTargetEnemy_;
+    GameObject* pTargetFood_;
 };
 

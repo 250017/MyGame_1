@@ -47,7 +47,7 @@ public:
 	GameObject(GameObject* parent, const std::string& name);
 
 	///オブジェクトの種類も指定したい
-	GameObject(GameObject* paren, const std::string& name, ObjectType type);
+	GameObject(GameObject* parent, const std::string& name, ObjectType type);
 
 	//デストラクタ
 	virtual ~GameObject();
@@ -189,6 +189,9 @@ private:
 
 	//子オブジェクトリスト
 	std::list<GameObject*> childList_;
+
+	//オブジェクトのタイプ
+	ObjectType type_;
 };
 
 

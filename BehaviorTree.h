@@ -1,12 +1,6 @@
 #pragma once
 #include <functional>
 #include <vector>
-#include <iostream>
-
-using namespace std;
-
-
-
 
 enum NodeStatus
 {
@@ -17,9 +11,9 @@ enum NodeStatus
 
 class BTNode
 {
-	public :
-		virtual NodeStatus UpdateNode() = 0;
-		virtual ~BTNode();
+public:
+	virtual NodeStatus UpdateNode() = 0;
+	virtual ~BTNode() {};
 };
 
 class Sequence : public BTNode
@@ -35,12 +29,12 @@ public:
 		}
 		return NodeStatus::Success;
 	}
-	void AddChild(function<NodeStatus()> child)
+	void AddChild(std::function<NodeStatus()> child)
 	{
 		children_.push_back(child);
 	}
 private:
-	vector <function<NodeStatus()>> children_;
+	std::vector <std::function<NodeStatus()>> children_;
 	
 };
 
@@ -57,11 +51,11 @@ public:
 		}
 		return NodeStatus::Failure;
 	}
-	void AddChild(function<NodeStatus()> child)
+	void AddChild(std::function<NodeStatus()> child)
 	{
 		children_.push_back(child);
 	}
 
 private:
-	vector <function<NodeStatus()>> children_;
+	std::vector <std::function<NodeStatus()>> children_;
 };
