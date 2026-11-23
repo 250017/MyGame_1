@@ -1,8 +1,12 @@
 #include "ObjectList.h"
 
+vector<GameObject*> ObjectList::animals_;
+vector<GameObject*> ObjectList::plants_;
+vector<GameObject*> ObjectList::foods_;
+
 void ObjectList::AddAnimal(GameObject* obj)
 {
-	if (obj != nullptr && obj)
+	if (obj != nullptr)
 		animals_.push_back(obj);
 }
 

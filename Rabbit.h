@@ -19,6 +19,7 @@ public:
     NodeStatus Eat();
     NodeStatus Wander();
 
+    NodeStatus IsDead();
     NodeStatus IsHealthBelowHalf();
     NodeStatus HasFoundEnemy(GameObject* pTarget_Enemy);
     NodeStatus HasFoundFood(GameObject* pTarget_Food);
@@ -46,9 +47,20 @@ private:
     //sequence
     Sequence* sequence_ = new Sequence();
 
+    //セレクターのルート
+    Selector root_;
+    //死亡処理
+    Sequence dethSequence_;
+    //敵の発見と逃走処理
+    Sequence fleeSequence_;
+    //回復条件と食事処理
+    Sequence eatSuquence_;
+
 
     //見つけたターゲット
     GameObject* pTargetEnemy_;
     GameObject* pTargetFood_;
+
+
 };
 

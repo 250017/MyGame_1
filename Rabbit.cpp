@@ -36,10 +36,11 @@ void Rabbit::Initialize()
 
 	timer_ = 0;
 
-	
+
 
 	transform_.scale_ = XMFLOAT3(2.0f, 2.0f, 2.0f);
-	HP = 50;
+	startHP = 50.0f;
+	HP = startHP;
 	DisidedDirection_ = false;
 
 	IsDead_ = false;
@@ -57,20 +58,24 @@ void Rabbit::Initialize()
 	AddCollider(collider);//コライダーに追加
 
 	//ビヘイビアツリーへの登録
+	dethSequence_.AddChild([this]()->NodeStatus {return IsDead();});
+	dethSequence_.AddChild([this]()->NodeStatus {return Die();});
+	fleeSequence_.AddChild([this]()->NodeStatus
+		{
+			return HasFoundEnemy(Enemy::FindNearestVisibleTarget(ObjectList::GetAnimals()));
+		});
+	fleeSequence_.AddChild([this]()->NodeStatus {return Flee();});
+	eatSuquence_.AddChild([this]()->NodeStatus {return IsHealthBelowHalf();});
+	eatSuquence_.AddChild([this]()->NodeStatus 
+		{
+			return HasFoundFood(Enemy::FindNearestVisibleTarget(ObjectList::GetFoods()));
+		});
+	eatSuquence_.AddChild([this]()->NodeStatus {return Eat();});
 
-	//Sequence
-	sequence_->AddChild([this]()->NodeStatus { return this->IsHealthBelowHalf();}); //後から実行するように登録
-	sequence_->AddChild([this]()->NodeStatus { return this->HasFoundEnemy(Enemy::FindNearestVisibleTarget(ObjectList::GetAnimals()));});
-	sequence_->AddChild([this]()->NodeStatus { return this->HasFoundFood(Enemy::FindNearestVisibleTarget(ObjectList::GetFoods()));});
-	sequence_->AddChild([this]()->NodeStatus { return this->IsTargetInAttackRange(Enemy::FindNearestVisibleTarget(ObjectList::GetAnimals()));});
-
-
-	//Selector
-	selector_->AddChild([this]()->NodeStatus { return sequence_->UpdateNode();});
-	selector_->AddChild([this]()->NodeStatus { return this->Die();}); 
-	selector_->AddChild([this]()->NodeStatus { return this->Flee();});
-	selector_->AddChild([this]()->NodeStatus { return this->Eat();});
-	selector_->AddChild([this]()->NodeStatus { return this->Wander();});
+	//ルートへの登録
+	root_.AddChild([this]()->NodeStatus {return dethSequence_.UpdateNode();});
+	root_.AddChild([this]()->NodeStatus {return fleeSequence_.UpdateNode();});
+	root_.AddChild([this]()->NodeStatus {return Wander();});
 }
 
 void Rabbit::Update()
@@ -111,7 +116,7 @@ void Rabbit::Update()
 	//	else timer_ = 0;
 
 	//}
-	selector_->UpdateNode();
+	root_.UpdateNode();
 
 
 	Enemy::SnapToGround(RabbitHeight_);
@@ -185,9 +190,15 @@ NodeStatus Rabbit::Wander()
 	return NodeStatus::Running;
 }
 
+NodeStatus Rabbit::IsDead()
+{
+	if (HP <= 0) return NodeStatus::Success;
+	return NodeStatus::Failure;
+}
+
 NodeStatus Rabbit::IsHealthBelowHalf()
 {
-	if (HP <= 50) return NodeStatus::Success;
+	if (HP / startHP <= 0.5) return NodeStatus::Success;
 	return NodeStatus::Failure;
 }
 

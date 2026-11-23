@@ -32,7 +32,8 @@ protected:
 	GameObject* FindNearestVisibleTarget(vector<GameObject*> objectList);
 
 	float timer_;
-	int HP;
+	float startHP;
+	float HP;
 	bool DisidedDirection_;
 
 	bool IsDead_; //死んでいるか

@@ -188,7 +188,8 @@ void Enemy::SnapToGround(float height)
 GameObject* Enemy::FindNearestVisibleTarget(vector<GameObject*> objectList)
 {
 	vector<GameObject*> viewObjectList = {};//まず見えているオブジェクトをまとめる
-	GameObject* object = nullptr;
+	GameObject* object = nullptr; 
+	if (objectList.empty()) return nullptr;
 	for (int i = 0; i < objectList.size(); i++)
 	{
 		if (objectList[i] == this) break;
@@ -198,6 +199,7 @@ GameObject* Enemy::FindNearestVisibleTarget(vector<GameObject*> objectList)
 		//見えていない時は何もしない
 	}
 	//見えているオブジェクトの中で自分から一番距離が近いものを見つける
+	if (viewObjectList.empty()) return nullptr;
 	object = viewObjectList[0];//とりあえず一番最初を入れておく
 	if (object != nullptr)
 	{
