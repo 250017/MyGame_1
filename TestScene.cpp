@@ -30,10 +30,14 @@ TestScene::TestScene(GameObject * parent)
 //‰Šú‰»
 void TestScene::Initialize()
 {
+	//‚Å‰Šú‰»
+	srand((unsigned int)time(NULL));
 	Instantiate<Player>(this);
-	ObjectList::AddAnimal(Instantiate<Bear>(this));
+	//ObjectList::AddAnimal(Instantiate<Bear>(this));
 	Instantiate<Ground>(this);
 	ObjectList::AddFood(Instantiate<Mushroom>(this));
+	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
+	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 	
 	hModel_ = Model::Load("Tree/Trees.fbx");

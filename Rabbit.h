@@ -21,26 +21,12 @@ public:
 
     NodeStatus IsDead();
     NodeStatus IsHealthBelowHalf();
-    NodeStatus HasFoundAnimal(GameObject* pTarget_Animal);
+    NodeStatus HasFoundEnemy(GameObject* pTarget_Enmey);
     NodeStatus HasFoundFood(GameObject* pTarget_Food);
     NodeStatus IsTargetInAttackRange(GameObject* pTarget_Animal);
 
 private:
-    int hModel_;
-    float moveSpeed_;
-    float RabbitHeight_;
-    bool findPlayer_;
-    bool nearPlayer_;
-    bool nearBear_;
-    bool findBear_;
-
     XMFLOAT3 distinationPos_;
-    const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
-
-
-
-    bool IsArriveDistination;
-    bool IsMove;
 
     //selector
     Selector* selector_ = new Selector();
@@ -50,16 +36,16 @@ private:
     //セレクターのルート
     Selector root_;
     //死亡処理
-    Sequence dethSequence_;
+    Sequence deathSequence_;
     //敵の発見と逃走処理
     Sequence fleeSequence_;
     //回復条件と食事処理
-    Sequence eatSuquence_;
+    Sequence eatSequence_;
 
 
     //見つけたターゲット
-    GameObject* pTargetAnimal_;
-    GameObject* pTargetFood_;
+    GameObject* targetEnemy_;
+    GameObject* targetFood_;
 
 
 };
