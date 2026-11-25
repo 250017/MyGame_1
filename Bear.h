@@ -1,34 +1,52 @@
-//#pragma once
-//#include "Animal.h"
-//class Bear :
-//    public Animal
-//{
-//public:
-//    Bear(GameObject* pParent);
-//    ~Bear();
-//    void Initialize() override;
-//    void Update() override;
-//    void Draw() override;
-//    void Release() override;
-//	void OnCollision(GameObject* pTarget) override;
-//private:
-//    int hModel_1;
-//    int hModel_2;
-//    float moveSpeed_;
-//    float bearHeight_;
-//    bool findPlayer_;
-//    bool findRabbit_;
-//    bool findMushroom_;
-//  
-//    bool nearPlayer_;
-//    bool nearRabbit_;
-//    bool nearMushroom_;
-//
-//	XMFLOAT3 distinationPos_;
-//    const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
-//
-//    bool IsArriveDistination;
-//	bool IsMove;
-//    
-//};
-//
+#pragma once
+#include "Animal.h"
+#include "BehaviorTree.h"
+
+class Bear :
+    public Animal
+{
+public:
+    Bear(GameObject* pParent);
+    ~Bear();
+    void Initialize() override;
+    void Update() override;
+    void Draw() override;
+    void Release() override;
+    void OnCollision(GameObject* pTarget) override;
+
+    NodeStatus Die();
+    NodeStatus Flee();
+    NodeStatus Eat();
+    NodeStatus Wander();
+
+    NodeStatus IsDead();
+    NodeStatus IsHealthBelowHalf();
+    NodeStatus HasFoundEnemy(GameObject* pTarget_Enmey);
+    NodeStatus HasFoundFood(GameObject* pTarget_Food);
+    NodeStatus IsTargetInAttackRange(GameObject* pTarget_Animal);
+
+private:
+    XMFLOAT3 distinationPos_;
+
+    //selector
+    Selector* selector_ = new Selector();
+    //sequence
+    Sequence* sequence_ = new Sequence();
+
+    //セレクターのルート
+    Selector root_;
+    //死亡処理
+    Sequence deathSequence_;
+    //敵の発見と逃走処理
+    Sequence fleeSequence_;
+    //回復条件と食事処理
+    Sequence eatSequence_;
+
+
+    //見つけたターゲット
+    GameObject* targetEnemy_;
+    GameObject* targetFood_;
+
+
+};
+
