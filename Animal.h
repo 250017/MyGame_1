@@ -7,11 +7,11 @@
 
 using namespace std;
 
-class Enemy : public GameObject
+class Animal : public GameObject
 {
 public:
-	Enemy(GameObject* parent, const std::string& name, ObjectType type);;
-	~Enemy();
+	Animal(GameObject* parent, const std::string& name, ObjectType type);;
+	~Animal();
 	void Initialize() override;
 	void Update() override;
 	void Draw() override;
@@ -27,6 +27,9 @@ protected:
 	void DisideDirectionRandom();	//ランダムに方向を設定
 	void Move(float moveSpeed);
 	void SnapToGround(float height);
+
+	float GetDistance(GameObject* pTarget);	//自分自身から対象までの距離の2条を取得する関数
+
 
 	//受け取ったリストを調査して視界に入っている一番距離が近いオブジェクトのポインタを返す
 	GameObject* FindNearestVisibleTarget(vector<GameObject*> objectList);

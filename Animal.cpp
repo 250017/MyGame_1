@@ -1,4 +1,4 @@
-#include "Enemy.h"
+#include "Animal.h"
 #include "Engine/Model.h"
 #include "Engine/SphereCollider.h"
 #include "Ground.h"
@@ -13,15 +13,15 @@ namespace
 	
 }
 
-Enemy::Enemy(GameObject* pParent, const std::string& name, ObjectType type)
+Animal::Animal(GameObject* pParent, const std::string& name, ObjectType type)
 	: GameObject(pParent, name, type)
 {
 }
 
-Enemy::~Enemy()
+Animal::~Animal()
 {}
 
-void Enemy::Initialize()
+void Animal::Initialize()
 {	
 	
 	//transform_.position_ = XMFLOAT3(0.0f, 0.0f, 15.0f);
@@ -42,18 +42,18 @@ void Enemy::Initialize()
 	IsMove = false;
 }
 
-void Enemy::Update()
+void Animal::Update()
 {
 }
 
-void Enemy::Draw()
+void Animal::Draw()
 {
 }
 
-void Enemy::Release()
+void Animal::Release()
 {}
 
-//void Enemy::OnCollision(GameObject* pTarget)
+//void Animal::OnCollision(GameObject* pTarget)
 //{
 //	if (pTarget->GetObjectName() == "Arrow")
 //	{
@@ -63,7 +63,7 @@ void Enemy::Release()
 //	}
 //}
 
-bool Enemy::IsFindTarget(GameObject* pTarget)
+bool Animal::IsFindTarget(GameObject* pTarget)
 {
 	if (pTarget != nullptr)
 	{
@@ -78,7 +78,7 @@ bool Enemy::IsFindTarget(GameObject* pTarget)
 	else return false;
 }
 
-bool Enemy::IsTargetNearby(GameObject* pTarget)
+bool Animal::IsTargetNearby(GameObject* pTarget)
 {
 	if (pTarget != nullptr)
 	{
@@ -91,18 +91,18 @@ bool Enemy::IsTargetNearby(GameObject* pTarget)
 	else return false;
 }
 
-bool Enemy::IsDead()
+bool Animal::IsDead()
 {
 	if (IsDead_) return true;
 	return false;
 }
 
-void Enemy::CanDelete_()
+void Animal::CanDelete_()
 {
 	canDelete_ = true;
 }
 
-void Enemy::MoveToTarget(GameObject* pTarget, float moveSpeed)
+void Animal::MoveToTarget(GameObject* pTarget, float moveSpeed)
 {	
 	if (pTarget != nullptr)
 	{
@@ -127,7 +127,7 @@ void Enemy::MoveToTarget(GameObject* pTarget, float moveSpeed)
 	}
 }
 
-void Enemy::DisideDirection(GameObject* pTarget)
+void Animal::DisideDirection(GameObject* pTarget)
 {
 	if (pTarget != nullptr)
 	{
@@ -138,7 +138,7 @@ void Enemy::DisideDirection(GameObject* pTarget)
 	}
 }
 
-void Enemy::DisideEscapeDirection(GameObject* pTarget)
+void Animal::DisideEscapeDirection(GameObject* pTarget)
 {
 	if (pTarget != nullptr)
 	{
@@ -150,12 +150,12 @@ void Enemy::DisideEscapeDirection(GameObject* pTarget)
 }
 
 
-void Enemy::DisideDirectionRandom()
+void Animal::DisideDirectionRandom()
 {
 	transform_.rotate_.y = rand() % 360 - 180;
 }
 
-void Enemy::Move(float moveSpeed)
+void Animal::Move(float moveSpeed)
 {
 	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);//XMVECTORへの読み
 	XMMATRIX matRot = XMMatrixRotationRollPitchYaw(0, XMConvertToRadians(transform_.rotate_.y), 0);
@@ -164,7 +164,7 @@ void Enemy::Move(float moveSpeed)
 	XMStoreFloat3(&transform_.position_, vPos);
 }
 
-void Enemy::SnapToGround(float height)
+void Animal::SnapToGround(float height)
 {
 	//地面との当たり判定
 	//レイキャストして、浮いてたら、地面まで落とす
@@ -185,35 +185,51 @@ void Enemy::SnapToGround(float height)
 	}
 }
 
-GameObject* Enemy::FindNearestVisibleTarget(vector<GameObject*> objectList)
+float Animal::GetDistance(GameObject* pTarget)
+{
+	XMFLOAT3 targetPos = pTarget->GetPosition();
+	float distance = (targetPos.x - transform_.position_.x) * (targetPos.x - transform_.position_.x)
+		+ (targetPos.z - transform_.position_.z) * (targetPos.z - transform_.position_.z);
+	return distance;
+}
+
+GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList)
 {
 	vector<GameObject*> viewObjectList = {};//まず見えているオブジェクトをまとめる
 	GameObject* object = nullptr; 
-	if (objectList.empty()) return nullptr;
-	for (int i = 0; i < objectList.size(); i++)
+	if (!objectList.empty())
 	{
-		if (objectList[i] == this) break;
-		//見えている時だけ追加
-		if (Enemy::IsFindTarget(objectList[i]))
-			viewObjectList.push_back(objectList[i]);
-		//見えていない時は何もしない
-	}
-	//見えているオブジェクトの中で自分から一番距離が近いものを見つける
-	if (viewObjectList.empty()) return nullptr;
-	object = viewObjectList[0];//とりあえず一番最初を入れておく
-	if (object != nullptr)
-	{
-		for (int i = 1; i < viewObjectList.size(); i++)
+		for (int i = 0; i < objectList.size(); i++)
 		{
-			XMFLOAT3 pos_1 = object->GetPosition();
-			XMFLOAT3 pos_2 = viewObjectList[i]->GetPosition();
-			float distance_1 = (pos_1.x - transform_.position_.x) * (pos_1.x - transform_.position_.x)
-				+ (pos_1.z - transform_.position_.z) * (pos_1.z - transform_.position_.z);
-			float distance_2 = (pos_2.x - transform_.position_.x) * (pos_2.x - transform_.position_.x)
-				+ (pos_2.z - transform_.position_.z) * (pos_2.z - transform_.position_.z);
-			if (distance_1 > distance_2) object = viewObjectList[i];
+			if (objectList[i] == this) break;
+			//見えている時だけ追加
+			if (Animal::IsFindTarget(objectList[i]))
+				viewObjectList.push_back(objectList[i]);
+			//見えていない時は何もしない
 		}
 	}
+	//見えているオブジェクトの中で自分から一番距離が近いものを見つける
+	if (!viewObjectList.empty())
+	{
+		object = viewObjectList[0];//とりあえず一番最初を入れておく
+		for (int i = 1; i < viewObjectList.size(); i++)
+		{
+			float distance_1 = Animal::GetDistance(object);//自分自身から比べるほうへの距離
+			float distance_2 = Animal::GetDistance(viewObjectList[i]);	//自分自身から比べるほうへの距離
+			if (distance_1 > distance_2) object = viewObjectList[i];	//近いほうを基準にする
+		}
+	}
+
+	//プレイヤーとも判定する
+	if (Animal::IsFindTarget(player) && object != nullptr)
+	{
+		XMFLOAT3 pPos = player->GetPosition();	//プレイヤーの座標
+		XMFLOAT3 aPos = object->GetPosition();	//動物の座標
+		float distance_p = Animal::GetDistance(player);	//自分自身からプレイヤーへの距離
+		float distance_a = Animal::GetDistance(object);	//自分自身から一番近い動物への距離
+		if (distance_p < distance_a) object = player;	//プレイヤーと動物の距離を比べて近いほうをオブジェクトに入れる
+	}
+	else if (Animal::IsFindTarget(player))
 
 	return object;
 }

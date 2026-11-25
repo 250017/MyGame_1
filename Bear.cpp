@@ -8,7 +8,7 @@
 
 
 Bear::Bear(GameObject* pParent) 
-	: Enemy(pParent, "Bear", ObjectType::Animal)
+	: Animal(pParent, "Bear", ObjectType::Animal)
 {
 }
 
@@ -18,7 +18,7 @@ Bear::~Bear()
 
 void Bear::Initialize()
 {
-	Enemy::Initialize();
+	Animal::Initialize();
 	transform_.position_ = { static_cast<float>(rand() % 50 - 25), 0, static_cast<float>(rand() % 50 - 25) };
 	hModel_1 = Model::Load("Bear_1.fbx");
 	hModel_2 = Model::Load("Bear_2.fbx");
@@ -47,36 +47,36 @@ void Bear::Update()
 	timer_++;
 	if (FindObject("Player"))
 	{
-		if (Enemy::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
+		if (Animal::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
 		else findPlayer_ = false;
-		if (Enemy::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
+		if (Animal::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
 		else nearPlayer_ = false;
 	}
 	if (FindObject("Mushroom"))
 	{
-		if (Enemy::IsFindTarget(FindObject("Mushroom"))) findMushroom_ = true;
+		if (Animal::IsFindTarget(FindObject("Mushroom"))) findMushroom_ = true;
 		else findMushroom_ = false;
-		if (Enemy::IsTargetNearby(FindObject("Mushroom"))) nearMushroom_ = true;
+		if (Animal::IsTargetNearby(FindObject("Mushroom"))) nearMushroom_ = true;
 		else nearMushroom_ = false;
 	}
-	if (Enemy::IsFindTarget(FindObject("Rabbit"))) findRabbit_ = true;
+	if (Animal::IsFindTarget(FindObject("Rabbit"))) findRabbit_ = true;
 	else findRabbit_ = false;
-	if (Enemy::IsTargetNearby(FindObject("Rabbit"))) nearRabbit_ = true;
+	if (Animal::IsTargetNearby(FindObject("Rabbit"))) nearRabbit_ = true;
 	else nearRabbit_ = false;
 	Debug::Log(findRabbit_, true);
 	Debug::Log(nearRabbit_, true);
 	Debug::Log(nearPlayer_, true);
 	if (findMushroom_ && nearMushroom_ && HP <= 50)
 	{
-		Enemy::MoveToTarget(FindObject("Mushroom"), moveSpeed_);
+		Animal::MoveToTarget(FindObject("Mushroom"), moveSpeed_);
 	}
 	else if (findRabbit_ && nearRabbit_)
 	{
-		Enemy::MoveToTarget(FindObject("Rabbit"), moveSpeed_);
+		Animal::MoveToTarget(FindObject("Rabbit"), moveSpeed_);
 	}
 	else if (findPlayer_ && nearPlayer_)
 	{
-		Enemy::MoveToTarget(FindObject("Player"), moveSpeed_);
+		Animal::MoveToTarget(FindObject("Player"), moveSpeed_);
 	}
 	else
 	{	
@@ -88,16 +88,16 @@ void Bear::Update()
 		{
 			if (!DisidedDirection_)
 			{
-				Enemy::DisideDirectionRandom();
+				Animal::DisideDirectionRandom();
 				DisidedDirection_ = true;
 			}
-			Enemy::Move(moveSpeed_);
+			Animal::Move(moveSpeed_);
 		}
 		else timer_ = 0;
 
 	}
 	if (HP <= 0) KillMe();
-	Enemy::SnapToGround(bearHeight_);
+	Animal::SnapToGround(bearHeight_);
 }
 
 void Bear::Draw()

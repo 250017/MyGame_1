@@ -97,7 +97,7 @@
       <Filter>01Engine\ResourceManager</Filter>
     </ClCompile>
     <ClCompile Include="Player.cpp" />
-    <ClCompile Include="Enemy.cpp" />
+    <ClCompile Include="Animal.cpp" />
     <ClCompile Include="Arrow.cpp" />
     <ClCompile Include="Ground.cpp" />
     <ClCompile Include="Bear.cpp" />
@@ -178,7 +178,7 @@
       <Filter>01Engine\ResourceManager</Filter>
     </ClInclude>
     <ClInclude Include="Player.h" />
-    <ClInclude Include="Enemy.h" />
+    <ClInclude Include="Animal.h" />
     <ClInclude Include="Arrow.h" />
     <ClInclude Include="Ground.h" />
     <ClInclude Include="Bear.h" />

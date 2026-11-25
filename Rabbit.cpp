@@ -11,7 +11,7 @@ namespace
 	Meat* meat;
 }
 Rabbit::Rabbit(GameObject* pParent)
-	:Enemy(pParent, "Rabbit", ObjectType::Animal)
+	:Animal(pParent, "Rabbit", ObjectType::Animal)
 {
 }
 
@@ -21,7 +21,7 @@ Rabbit::~Rabbit()
 
 void Rabbit::Initialize()
 {
-	Enemy::Initialize();
+	Animal::Initialize();
 	transform_.position_ = XMFLOAT3{ 20.0f, 0, 20.0f };
 	hModel_ = Model::Load("Rabbit.fbx");
 	moveSpeed_ = 0.1f;
@@ -51,7 +51,7 @@ void Rabbit::Initialize()
 	atackDixtance_ = 25;
 
 
-	pTargetEnemy_ = nullptr;
+	pTargetAnimal_ = nullptr;
 	pTargetFood_ = nullptr;
 
 	Collider* collider = new SphereCollider({ 0.0f, RabbitHeight_, 0.0f }, 1.0f);
@@ -62,13 +62,13 @@ void Rabbit::Initialize()
 	dethSequence_.AddChild([this]()->NodeStatus {return Die();});
 	fleeSequence_.AddChild([this]()->NodeStatus
 		{
-			return HasFoundEnemy(Enemy::FindNearestVisibleTarget(ObjectList::GetAnimals()));
+			return HasFoundAnimal(Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
 		});
 	fleeSequence_.AddChild([this]()->NodeStatus {return Flee();});
 	eatSuquence_.AddChild([this]()->NodeStatus {return IsHealthBelowHalf();});
 	eatSuquence_.AddChild([this]()->NodeStatus 
 		{
-			return HasFoundFood(Enemy::FindNearestVisibleTarget(ObjectList::GetFoods()));
+			return HasFoundFood(Animal::FindNearestVisibleTarget(ObjectList::GetFoods()));
 		});
 	eatSuquence_.AddChild([this]()->NodeStatus {return Eat();});
 
@@ -81,25 +81,25 @@ void Rabbit::Initialize()
 void Rabbit::Update()
 {
 	timer_++;
-	//if (Enemy::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
+	//if (Animal::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
 	//else findPlayer_ = false;
-	//if (Enemy::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
+	//if (Animal::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
 	//else nearPlayer_ = false;
-	//if (Enemy::IsFindTarget(FindObject("Rabbit"))) findBear_ = true;
+	//if (Animal::IsFindTarget(FindObject("Rabbit"))) findBear_ = true;
 	//else findBear_ = false;
-	//if (Enemy::IsTargetNearby(FindObject("Rabbit"))) nearBear_ = true;
+	//if (Animal::IsTargetNearby(FindObject("Rabbit"))) nearBear_ = true;
 	//else nearBear_ = false;
 	//if (findBear_ && nearBear_)
 	//{
 	//	timer_ = 120;
-	//	Enemy::DisideEscapeDirection(FindObject("Bear"));
-	//	Enemy::Move(moveSpeed_);
+	//	Animal::DisideEscapeDirection(FindObject("Bear"));
+	//	Animal::Move(moveSpeed_);
 	//}
 	//else if (findPlayer_ && nearPlayer_)
 	//{
 	//	timer_ = 120;
-	//	Enemy::DisideEscapeDirection(FindObject("Player"));
-	//	Enemy::Move(moveSpeed_);
+	//	Animal::DisideEscapeDirection(FindObject("Player"));
+	//	Animal::Move(moveSpeed_);
 	//}
 	//else
 	//{
@@ -108,10 +108,10 @@ void Rabbit::Update()
 	//	{
 	//		if (!DisidedDirection_)
 	//		{
-	//			Enemy::DisideDirectionRandom();
+	//			Animal::DisideDirectionRandom();
 	//			DisidedDirection_ = true;
 	//		}
-	//		Enemy::Move(moveSpeed_);
+	//		Animal::Move(moveSpeed_);
 	//	}
 	//	else timer_ = 0;
 
@@ -119,7 +119,7 @@ void Rabbit::Update()
 	root_.UpdateNode();
 
 
-	Enemy::SnapToGround(RabbitHeight_);
+	Animal::SnapToGround(RabbitHeight_);
 
 	
 	if (IsDead_)
@@ -164,8 +164,8 @@ NodeStatus Rabbit::Die()
 NodeStatus Rabbit::Flee()
 {
 	timer_ = 120;
-	Enemy::DisideEscapeDirection(pTargetEnemy_);
-	Enemy::Move(moveSpeed_);
+	Animal::DisideEscapeDirection(pTargetAnimal_);
+	Animal::Move(moveSpeed_);
 	return NodeStatus::Running;
 }
 
@@ -181,10 +181,10 @@ NodeStatus Rabbit::Wander()
 	{
 		if (!DisidedDirection_)
 		{
-			Enemy::DisideDirectionRandom();
+			Animal::DisideDirectionRandom();
 			DisidedDirection_ = true;
 		}
-		Enemy::Move(moveSpeed_);
+		Animal::Move(moveSpeed_);
 	}
 	else timer_ = 0;
 	return NodeStatus::Running;
@@ -202,10 +202,10 @@ NodeStatus Rabbit::IsHealthBelowHalf()
 	return NodeStatus::Failure;
 }
 
-NodeStatus Rabbit::HasFoundEnemy(GameObject* pTarget_Enemy)
+NodeStatus Rabbit::HasFoundAnimal(GameObject* pTarget_Animal)
 {
-	pTargetEnemy_ = pTarget_Enemy;
-	if (pTargetEnemy_ != nullptr) return NodeStatus::Success;
+	pTargetAnimal_ = pTarget_Animal;
+	if (pTargetAnimal_ != nullptr) return NodeStatus::Success;
 	return NodeStatus::Failure;
 }
 
@@ -216,13 +216,13 @@ NodeStatus Rabbit::HasFoundFood(GameObject* pTarget_Food)
 	return NodeStatus::Failure;
 }
 
-NodeStatus Rabbit::IsTargetInAttackRange(GameObject* pTarget_Enemy)
+NodeStatus Rabbit::IsTargetInAttackRange(GameObject* pTarget_Animal)
 {
-	pTargetEnemy_ = pTarget_Enemy;
-	XMFLOAT3 position = pTargetEnemy_->GetPosition();
+	pTargetAnimal_ = pTarget_Animal;
+	XMFLOAT3 position = pTargetAnimal_->GetPosition();
 	float distance = (position.x - transform_.position_.x) * (position.x - transform_.position_.x)
 		+ (position.z - transform_.position_.z) * (position.z - transform_.position_.z);
-	if (pTargetEnemy_ != nullptr && distance <= atackDixtance_) return NodeStatus::Success;
+	if (pTargetAnimal_ != nullptr && distance <= atackDixtance_) return NodeStatus::Success;
 	return NodeStatus::Failure;
 }
 

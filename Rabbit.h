@@ -1,9 +1,9 @@
 #pragma once
-#include "Enemy.h"
+#include "Animal.h"
 #include "BehaviorTree.h"
 
 class Rabbit :
-    public Enemy
+    public Animal
 {
 public:
     Rabbit(GameObject* pParent);
@@ -21,9 +21,9 @@ public:
 
     NodeStatus IsDead();
     NodeStatus IsHealthBelowHalf();
-    NodeStatus HasFoundEnemy(GameObject* pTarget_Enemy);
+    NodeStatus HasFoundAnimal(GameObject* pTarget_Animal);
     NodeStatus HasFoundFood(GameObject* pTarget_Food);
-    NodeStatus IsTargetInAttackRange(GameObject* pTarget_Enemy);
+    NodeStatus IsTargetInAttackRange(GameObject* pTarget_Animal);
 
 private:
     int hModel_;
@@ -58,7 +58,7 @@ private:
 
 
     //見つけたターゲット
-    GameObject* pTargetEnemy_;
+    GameObject* pTargetAnimal_;
     GameObject* pTargetFood_;
 
 

@@ -1,7 +1,7 @@
 #pragma once
-#include "Enemy.h"
+#include "Animal.h"
 class Bear :
-    public Enemy
+    public Animal
 {
 public:
     Bear(GameObject* pParent);
