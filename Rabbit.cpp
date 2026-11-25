@@ -45,6 +45,8 @@ void Rabbit::Initialize()
     viewDistance_ = 1600;
     attackDistance_ = 25;
 
+
+
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
 
@@ -120,42 +122,6 @@ void Rabbit::Initialize()
 void Rabbit::Update()
 {
     timer_++;
-
-    //if (Animal::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
-    //else findPlayer_ = false;
-    //if (Animal::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
-    //else nearPlayer_ = false;
-    //if (Animal::IsFindTarget(FindObject("Rabbit"))) findBear_ = true;
-    //else findBear_ = false;
-    //if (Animal::IsTargetNearby(FindObject("Rabbit"))) nearBear_ = true;
-    //else nearBear_ = false;
-    //if (findBear_ && nearBear_)
-    //{
-    //    timer_ = 120;
-    //    Animal::DecideEscapeDirection(FindObject("Bear"));
-    //    Animal::Move(moveSpeed_);
-    //}
-    //else if (findPlayer_ && nearPlayer_)
-    //{
-    //    timer_ = 120;
-    //    Animal::DecideEscapeDirection(FindObject("Player"));
-    //    Animal::Move(moveSpeed_);
-    //}
-    //else
-    //{
-    //    if (timer_ / 60 < 2) hasDecidedDirection_ = false;
-    //    else if (timer_ / 60 < 8)
-    //    {
-    //        if (!hasDecidedDirection_)
-    //        {
-    //            Animal::DecideRandomDirection();
-    //            hasDecidedDirection_ = true;
-    //        }
-    //        Animal::Move(moveSpeed_);
-    //    }
-    //    else timer_ = 0;
-    //}
-
     root_.UpdateNode();
 
     Animal::SnapToGround(height_);
