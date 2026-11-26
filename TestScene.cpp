@@ -41,7 +41,7 @@ void TestScene::Initialize()
 	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 
-	ObjectList::AddAnimal(Instantiate<Bear>(this));
+	//ObjectList::AddAnimal(Instantiate<Bear>(this));
 	
 	hModel_ = Model::Load("Tree/Trees.fbx");
 }

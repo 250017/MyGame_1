@@ -284,9 +284,9 @@ GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList)
     {
         for (int i = 0; i < objectList.size(); i++)
         {
-            if (objectList[i] == this)
+            if (objectList[i] == this && objectList[i]->GetObjectName() == this->GetObjectName())
             {
-                break; //自分自身は除外
+                break; //自分自身と同じ種族は除外
             }
 
             //見えている時だけ追加

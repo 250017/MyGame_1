@@ -18,7 +18,7 @@ public:
 
     NodeStatus Die();
     NodeStatus Flee();
-    NodeStatus Chase();
+    NodeStatus MoveToPlant();
     NodeStatus Eat();
     NodeStatus Wander();
 
@@ -26,7 +26,7 @@ public:
     NodeStatus IsHealthBelowHalf();
     NodeStatus HasFoundEnemy(GameObject* targetEnmey);
     NodeStatus HasFoundFood(GameObject* targetFood);
-    NodeStatus IsTargetInAttackRange(GameObject* targetAnimal);
+    NodeStatus IsTargetInEatRange(GameObject* targetFood);
 
 private:
     XMFLOAT3 distinationPos_;
@@ -42,6 +42,8 @@ private:
     Sequence deathSequence_;
     //敵の発見と逃走処理
     Sequence fleeSequence_;
+    //植物の発見とそこに向かう処理
+    Sequence goToSequence_;
     //回復条件と食事処理
     Sequence eatSequence_;
 
@@ -51,6 +53,8 @@ private:
     GameObject* targetFood_;
 
     Meat* meat;
+
+    bool isMoveToPlant;
 
 };
 

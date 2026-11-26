@@ -48,6 +48,7 @@ protected:
     float halfViewAngle_; //視野角の半分
     float viewDistance_; //見える距離
     float attackDistance_; //攻撃出来る距離
+    float eatDistance_; //食べれる距離
 
 
 

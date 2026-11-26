@@ -43,11 +43,14 @@ void Rabbit::Initialize()
     halfViewAngle_ = 70;
     viewDistance_ = 900;
     attackDistance_ = 25;
+    eatDistance_ = 16;
 
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
 
     meat = nullptr;
+
+    isMoveToPlant = false;
 
     Collider* collider = new SphereCollider(
         { 0.0f, height_, 0.0f },
@@ -85,10 +88,19 @@ void Rabbit::Initialize()
     //        return HasFoundEnemy(
     //            Animal::FindNearestVisibleTarget(ObjectList::GetPlants()));
     //    });
-    eatSequence_.AddChild([this]()->NodeStatus
+    goToSequence_.AddChild([this]()->NodeStatus
         {
             return HasFoundFood(
                 Animal::FindNearestVisibleTarget(ObjectList::GetPlants()));
+        });
+    goToSequence_.AddChild([this]()->NodeStatus
+        {
+            return MoveToPlant();
+        });
+    eatSequence_.AddChild([this]()->NodeStatus
+        {
+            if (isMoveToPlant) return IsTargetInEatRange(targetFood_);
+            return NodeStatus::Failure;
         });
     eatSequence_.AddChild([this]()->NodeStatus
         {
@@ -185,15 +197,18 @@ NodeStatus Rabbit::Flee()
     return NodeStatus::Running;
 }
 
-NodeStatus Rabbit::Chase()
+NodeStatus Rabbit::MoveToPlant()
 {
     Animal::DecideDirection(targetFood_);
     Animal::Move(moveSpeed_ * 2);
     return NodeStatus::Running;
 }
 
+
 NodeStatus Rabbit::Eat()
 {
+    transform_.position_.y = 20;
+    isMoveToPlant = false;
     return NodeStatus::Success;
 }
 
@@ -265,17 +280,11 @@ NodeStatus Rabbit::HasFoundFood(GameObject* targetFood)
     return NodeStatus::Failure;
 }
 
-NodeStatus Rabbit::IsTargetInAttackRange(GameObject* targetAnimal)
+NodeStatus Rabbit::IsTargetInEatRange(GameObject* targetFood)
 {
-    targetEnemy_ = targetAnimal;
+    float distance = Animal::GetDistance(targetFood);
 
-    XMFLOAT3 position = targetEnemy_->GetPosition();
-
-    float distance =
-        (position.x - transform_.position_.x) * (position.x - transform_.position_.x) +
-        (position.z - transform_.position_.z) * (position.z - transform_.position_.z);
-
-    if (targetEnemy_ != nullptr && distance <= attackDistance_)
+    if (targetFood != nullptr && distance <= eatDistance_)
     {
         return NodeStatus::Success;
     }
