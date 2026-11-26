@@ -120,6 +120,11 @@ void Rabbit::Initialize()
 
     root_.AddChild([this]()->NodeStatus
         {
+            return goToSequence_.UpdateNode();
+        });
+
+    root_.AddChild([this]()->NodeStatus
+        {
             return Wander();
         });
 }

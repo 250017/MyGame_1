@@ -277,16 +277,16 @@ float Animal::GetDistance(GameObject* target)
 
 GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList)
 {
-    vector<GameObject*> viewObjectList = {};//まず見えているオブジェクトをまとめる
+    vector<GameObject*> viewObjectList = {};
     GameObject* object = nullptr;
-
+    //まず見えているオブジェクトをまとめる
     if (!objectList.empty())
     {
         for (int i = 0; i < objectList.size(); i++)
         {
-            if (objectList[i] == this && objectList[i]->GetObjectName() == this->GetObjectName())
+            if (objectList[i] == this || objectList[i]->GetObjectName() == this->GetObjectName())
             {
-                break; //自分自身と同じ種族は除外
+                continue; //自分自身と同じ種族は除外
             }
 
             //見えている時だけ追加
