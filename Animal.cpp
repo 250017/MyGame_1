@@ -44,6 +44,10 @@ void Animal::Initialize()
     hasArrivedAtTarget_ = false;
 
     isMoving_ = false;
+
+    isEating_ = false;
+
+    eatTimer_ = 0;
 }
 
 void Animal::Update()

@@ -50,7 +50,9 @@ protected:
     float attackDistance_; //攻撃出来る距離
     float eatDistance_; //食べれる距離
 
+    bool isEating_;
 
+    float eatTimer_;
 
     //Animalで初期化する変数・定数
     const int MapWidth = 75;

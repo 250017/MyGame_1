@@ -43,7 +43,7 @@ void Rabbit::Initialize()
     halfViewAngle_ = 70;
     viewDistance_ = 900;
     attackDistance_ = 25;
-    eatDistance_ = 16;
+    eatDistance_ = 4;
 
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
@@ -72,6 +72,10 @@ void Rabbit::Initialize()
         {
             if (isFleeing_)
             {
+                eatTimer_ = 0;
+                isEating_ = false;
+                isMoveToPlant = false;
+                targetFood_ = nullptr;
                 return NodeStatus::Success;
             }
 
@@ -88,17 +92,9 @@ void Rabbit::Initialize()
     //        return HasFoundEnemy(
     //            Animal::FindNearestVisibleTarget(ObjectList::GetPlants()));
     //    });
-    goToSequence_.AddChild([this]()->NodeStatus
-        {
-            return HasFoundFood(
-                Animal::FindNearestVisibleTarget(ObjectList::GetPlants()));
-        });
-    goToSequence_.AddChild([this]()->NodeStatus
-        {
-            return MoveToPlant();
-        });
     eatSequence_.AddChild([this]()->NodeStatus
         {
+            if (isEating_) return NodeStatus::Success;
             if (isMoveToPlant) return IsTargetInEatRange(targetFood_);
             return NodeStatus::Failure;
         });
@@ -106,6 +102,17 @@ void Rabbit::Initialize()
         {
             return Eat();
         });
+    goToSequence_.AddChild([this]()->NodeStatus
+        {
+            if (isEating_) return NodeStatus::Failure;
+            return HasFoundFood(
+                Animal::FindNearestVisibleTarget(ObjectList::GetPlants()));
+        });
+    goToSequence_.AddChild([this]()->NodeStatus
+        {
+            return MoveToPlant();
+        });
+   
 
     //ルートへの登録
     root_.AddChild([this]()->NodeStatus
@@ -118,6 +125,10 @@ void Rabbit::Initialize()
             return fleeSequence_.UpdateNode();
         });
 
+    root_.AddChild([this]()->NodeStatus
+        {
+            return eatSequence_.UpdateNode();
+        });
     root_.AddChild([this]()->NodeStatus
         {
             return goToSequence_.UpdateNode();
@@ -212,9 +223,21 @@ NodeStatus Rabbit::MoveToPlant()
 
 NodeStatus Rabbit::Eat()
 {
-    transform_.position_.y = 20;
-    isMoveToPlant = false;
-    return NodeStatus::Success;
+    if (eatTimer_ == 0)
+    {
+        isEating_ = true;
+        isMoveToPlant = false;
+    }
+    eatTimer_++;
+    if (eatTimer_ > 180 || targetFood_ == nullptr)
+    {
+        isEating_ = false;
+        eatTimer_ = 0;
+        targetFood_->KillMe();
+        return NodeStatus::Success;
+    }
+   
+    return NodeStatus::Running;
 }
 
 NodeStatus Rabbit::Wander()
@@ -276,9 +299,10 @@ NodeStatus Rabbit::HasFoundEnemy(GameObject* targetEnemy)
 NodeStatus Rabbit::HasFoundFood(GameObject* targetFood)
 {
     targetFood_ = targetFood;
-
+    
     if (targetFood_ != nullptr)
     {
+        isMoveToPlant = true;
         return NodeStatus::Success;
     }
 

@@ -43,11 +43,11 @@ void Grass::Release()
 
 void Grass::OnCollision(GameObject* pTarget)
 {
-	if (pTarget->GetObjectName() == "Rabbit")
-	{
-		// 当たった時の処理
-		KillMe();
-	}
+	//if (pTarget->GetObjectName() == "Rabbit")
+	//{
+	//	// 当たった時の処理
+	//	KillMe();
+	//}
 }
 
 void Grass::SnapToGround(float height)

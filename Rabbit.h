@@ -55,6 +55,5 @@ private:
     Meat* meat;
 
     bool isMoveToPlant;
-
 };
 
