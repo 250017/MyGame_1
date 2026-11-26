@@ -21,6 +21,8 @@ namespace
 	const XMVECTOR vFront = { 0, 0, 1, 0 };//前ベクトル
 	const float MoveSpeed = 0.5f; // 移動速度の調整
 
+	const int MapWidth = 90;
+	const int MapDepth = 90;
 	
 
 	//変数
@@ -89,6 +91,11 @@ void Player::Update()
 		vPos = vPos - MoveSpeed * vMove;
 		XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
 	}
+
+	if (transform_.position_.x > MapWidth) transform_.position_.x = MapWidth;
+	if (transform_.position_.x < -MapWidth) transform_.position_.x = -MapWidth;
+	if (transform_.position_.z > MapDepth) transform_.position_.z = MapDepth;
+	if (transform_.position_.z < -MapDepth) transform_.position_.z = -MapDepth;
 	
 	//地面との当たり判定
 	//レイキャストして、浮いてたら、地面まで落とす

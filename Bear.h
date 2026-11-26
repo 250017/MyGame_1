@@ -1,29 +1,32 @@
 #pragma once
 #include "Animal.h"
 #include "BehaviorTree.h"
+#include "Meat.h"
+
 
 class Bear :
     public Animal
 {
 public:
-    Bear(GameObject* pParent);
+    Bear(GameObject* parent);
     ~Bear();
     void Initialize() override;
     void Update() override;
     void Draw() override;
     void Release() override;
-    void OnCollision(GameObject* pTarget) override;
+    void OnCollision(GameObject* target) override;
 
     NodeStatus Die();
     NodeStatus Flee();
+    NodeStatus Chase();
     NodeStatus Eat();
     NodeStatus Wander();
 
     NodeStatus IsDead();
     NodeStatus IsHealthBelowHalf();
-    NodeStatus HasFoundEnemy(GameObject* pTarget_Enmey);
-    NodeStatus HasFoundFood(GameObject* pTarget_Food);
-    NodeStatus IsTargetInAttackRange(GameObject* pTarget_Animal);
+    NodeStatus HasFoundEnemy(GameObject* targetEnemy);
+    NodeStatus HasFoundFood(GameObject* targetFood);
+    NodeStatus IsTargetInAttackRange(GameObject* targetAnimal);
 
 private:
     XMFLOAT3 distinationPos_;
@@ -39,6 +42,7 @@ private:
     Sequence deathSequence_;
     //敵の発見と逃走処理
     Sequence fleeSequence_;
+    Sequence chaseSequence_;
     //回復条件と食事処理
     Sequence eatSequence_;
 
@@ -46,6 +50,8 @@ private:
     //見つけたターゲット
     GameObject* targetEnemy_;
     GameObject* targetFood_;
+
+    Meat* meat;
 
 
 };

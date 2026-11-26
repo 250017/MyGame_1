@@ -12,6 +12,7 @@ Meat::~Meat()
 void Meat::Initialize()
 {
 	hModel_ = Model::Load("Meat.fbx");
+	transform_.scale_ = XMFLOAT3{ 8.0f, 8.0f, 8.0f };
 }
 
 void Meat::Update()

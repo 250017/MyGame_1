@@ -1,131 +1,288 @@
-//#include "Bear.h"
-//#include "Engine/Model.h"
-//#include <DirectXMath.h>
-//#include "Player.h"
-//#include "Rabbit.h"
-//#include "Engine/Debug.h"
-//
-//
-//
-//Bear::Bear(GameObject* pParent) 
-//	: Animal(pParent, "Bear", ObjectType::Animal)
-//{
-//}
-//
-//Bear::~Bear()
-//{
-//}
-//
-//void Bear::Initialize()
-//{
-//	Animal::Initialize();
-//	transform_.position_ = { static_cast<float>(rand() % 50 - 25), 0, static_cast<float>(rand() % 50 - 25) };
-//	hModel_1 = Model::Load("Bear_1.fbx");
-//	hModel_2 = Model::Load("Bear_2.fbx");
-//	moveSpeed_ = 0.2f;
-//	bearHeight_ = 2.0f;
-//	IsArriveDistination = false;
-//	IsMove = false;
-//	distinationPos_ = XMFLOAT3(0.0f, 0.0f, 0.0f);
-//	findPlayer_ = false;
-//	findRabbit_ = false;
-//	nearPlayer_ = false;
-//	nearRabbit_ = false;
-//
-//	timer_ = 0;
-//	DisidedDirection_ = false;
-//
-//	HP = 100;
-//
-//	Collider* collider = new SphereCollider({ 0.0f, bearHeight_, 0.0f }, 1.8f);
-//	AddCollider(collider);//コライダーに追加
-//
-//}
-//
-//void Bear::Update()
-//{
-//	timer_++;
-//	if (FindObject("Player"))
-//	{
-//		if (Animal::IsFindTarget(FindObject("Player"))) findPlayer_ = true;
-//		else findPlayer_ = false;
-//		if (Animal::IsTargetNearby(FindObject("Player"))) nearPlayer_ = true;
-//		else nearPlayer_ = false;
-//	}
-//	if (FindObject("Mushroom"))
-//	{
-//		if (Animal::IsFindTarget(FindObject("Mushroom"))) findMushroom_ = true;
-//		else findMushroom_ = false;
-//		if (Animal::IsTargetNearby(FindObject("Mushroom"))) nearMushroom_ = true;
-//		else nearMushroom_ = false;
-//	}
-//	if (Animal::IsFindTarget(FindObject("Rabbit"))) findRabbit_ = true;
-//	else findRabbit_ = false;
-//	if (Animal::IsTargetNearby(FindObject("Rabbit"))) nearRabbit_ = true;
-//	else nearRabbit_ = false;
-//	Debug::Log(findRabbit_, true);
-//	Debug::Log(nearRabbit_, true);
-//	Debug::Log(nearPlayer_, true);
-//	if (findMushroom_ && nearMushroom_ && HP <= 50)
-//	{
-//		Animal::MoveToTarget(FindObject("Mushroom"), moveSpeed_);
-//	}
-//	else if (findRabbit_ && nearRabbit_)
-//	{
-//		Animal::MoveToTarget(FindObject("Rabbit"), moveSpeed_);
-//	}
-//	else if (findPlayer_ && nearPlayer_)
-//	{
-//		Animal::MoveToTarget(FindObject("Player"), moveSpeed_);
-//	}
-//	else
-//	{	
-//		if (timer_ / 60 < 2)
-//		{
-//			DisidedDirection_ = false;
-//		}
-//		else if (timer_ / 60 < 8)
-//		{
-//			if (!DisidedDirection_)
-//			{
-//				Animal::DisideDirectionRandom();
-//				DisidedDirection_ = true;
-//			}
-//			Animal::Move(moveSpeed_);
-//		}
-//		else timer_ = 0;
-//
-//	}
-//	if (HP <= 0) KillMe();
-//	Animal::SnapToGround(bearHeight_);
-//}
-//
-//void Bear::Draw()
-//{
-//	Model::SetTransform(hModel_1, transform_);
-//	Model::SetTransform(hModel_2, transform_);
-//	if (HP > 50) Model::Draw(hModel_1);
-//	else Model::Draw(hModel_2);
-//	CollisionDraw();
-//}
-//
-//void Bear::Release()
-//{
-//}
-//
-//void Bear::OnCollision(GameObject* pTarget)
-//{
-//	if (pTarget->GetObjectName() == "Arrow")
-//	{
-//		// 当たった時の処理
-//		HP = HP - 50;
-//		pTarget->KillMe();
-//	}
-//	if (pTarget->GetObjectName() == "Mushroom")
-//	{
-//		// 当たった時の処理
-//		HP = HP + 50;
-//		pTarget->KillMe();
-//	}
-//}
-//
+#include "Bear.h"
+#include "Engine/Model.h"
+#include <DirectXMath.h>
+#include "Player.h"
+#include "Meat.h"
+#include "ObjectList.h"
+#include "time.h"
+
+Bear::Bear(GameObject* parent)
+    : Animal(parent, "Bear", ObjectType::Animal)
+{
+}
+
+Bear::~Bear()
+{
+}
+
+void Bear::Initialize()
+{
+    Animal::Initialize();
+
+    transform_.position_ = XMFLOAT3{
+        static_cast<float>(rand() % 50 - 25),
+        StartY,
+        static_cast<float>(rand() % 50 - 25)
+    };
+    transform_.scale_ = XMFLOAT3(2.0f, 2.0f, 2.0f);
+
+    hModel_ = Model::Load("Bear_1.fbx");
+
+    startHp_ = 100.0f;
+    hp_ = startHp_;
+    height_ = 3.0f;
+    moveSpeed_ = 0.2;
+
+    fleeTime_ = 1200.0f;
+    fleeTimer_ = fleeTime_;
+
+    halfViewAngle_ = 80;
+    viewDistance_ = 1600;
+    attackDistance_ = 25;
+
+    targetEnemy_ = nullptr;
+    targetFood_ = nullptr;
+
+    meat = nullptr;
+
+    Collider* collider = new SphereCollider(
+        { 0.0f, height_, 0.0f },
+        3.0f);
+
+    AddCollider(collider); //コライダーに追加
+
+    //ビヘイビアツリーへの登録
+    deathSequence_.AddChild([this]()->NodeStatus
+        {
+            return IsDead();
+        });
+    deathSequence_.AddChild([this]()->NodeStatus
+        {
+            return Die();
+        });
+
+    fleeSequence_.AddChild([this]()->NodeStatus
+        {
+            if (isFleeing_)
+            {
+                return NodeStatus::Success;
+            }
+            if (hp_ / startHp_ > 0.5) return NodeStatus::Failure;
+            return HasFoundEnemy(
+                Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
+        });
+    fleeSequence_.AddChild([this]()->NodeStatus
+        {
+            return Flee();
+        });
+    chaseSequence_.AddChild([this]()->NodeStatus
+        {
+            return HasFoundEnemy(
+                Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
+        });
+    chaseSequence_.AddChild([this]()->NodeStatus
+        {
+            return Chase();
+        });
+
+    eatSequence_.AddChild([this]()->NodeStatus
+        {
+            return IsHealthBelowHalf();
+        });
+    eatSequence_.AddChild([this]()->NodeStatus
+        {
+            return HasFoundFood(
+                Animal::FindNearestVisibleTarget(ObjectList::GetFoods()));
+        });
+    eatSequence_.AddChild([this]()->NodeStatus
+        {
+            return Eat();
+        });
+
+    //ルートへの登録
+    root_.AddChild([this]()->NodeStatus
+        {
+            return deathSequence_.UpdateNode();
+        });
+
+    root_.AddChild([this]()->NodeStatus
+        {
+            return fleeSequence_.UpdateNode();
+        });
+
+    root_.AddChild([this]()->NodeStatus
+        {
+            return chaseSequence_.UpdateNode();
+        });
+
+    root_.AddChild([this]()->NodeStatus
+        {
+            return Wander();
+        });
+}
+
+void Bear::Update()
+{
+    timer_++;
+    root_.UpdateNode();
+
+    Animal::SnapToGround(height_);
+
+    if (transform_.position_.x > MapWidth) transform_.position_.x = MapWidth;
+    if (transform_.position_.x < -MapWidth) transform_.position_.x = -MapWidth;
+    if (transform_.position_.z > MapDepth) transform_.position_.z = MapDepth;
+    if (transform_.position_.z < -MapDepth) transform_.position_.z = -MapDepth;
+
+    if (isDead_)
+    {
+        meat = Instantiate<Meat>(GetParent());
+        meat->SetPosition(Bear::GetPosition());
+        KillMe();
+    }
+}
+
+void Bear::Draw()
+{
+    Model::SetTransform(hModel_, transform_);
+    Model::Draw(hModel_);
+    CollisionDraw();
+}
+
+void Bear::Release()
+{
+}
+
+void Bear::OnCollision(GameObject* target)
+{
+    if (target->GetObjectName() == "Arrow")
+    {
+        // 当たった時の処理
+        hp_ = hp_ - 50;
+        target->KillMe();
+    }
+}
+
+NodeStatus Bear::Die()
+{
+    isDead_ = true;
+	return NodeStatus();
+}
+
+NodeStatus Bear::Flee()
+{
+    if (!isFleeing_)
+    {
+        //最初の方向に逃げ続ける
+        Animal::DecideEscapeDirection(targetEnemy_);
+        isFleeing_ = true;
+    }
+
+    fleeTimer_--;
+    Animal::Move(moveSpeed_ * 2);
+
+    if (fleeTimer_ < 0)
+    {
+        isFleeing_ = false;
+        fleeTimer_ = fleeTime_;
+    }
+
+    return NodeStatus::Running;
+}
+
+NodeStatus Bear::Chase()
+{
+    Animal::DecideDirection(targetEnemy_);
+    Animal::Move(moveSpeed_ * 2);
+    return NodeStatus::Running;
+}
+
+NodeStatus Bear::Eat()
+{
+    return NodeStatus::Success;
+}
+
+NodeStatus Bear::Wander()
+{
+    if (timer_ / 60 < 2)
+    {
+        hasDecidedDirection_ = false;
+    }
+    else if (timer_ / 60 < 8)
+    {
+        if (!hasDecidedDirection_)
+        {
+            Animal::DecideRandomDirection();
+            hasDecidedDirection_ = true;
+        }
+
+        Animal::Move(moveSpeed_);
+    }
+    else
+    {
+        timer_ = 0;
+    }
+
+    return NodeStatus::Running;
+}
+
+NodeStatus Bear::IsDead()
+{
+    if (hp_ <= 0)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
+}
+
+NodeStatus Bear::IsHealthBelowHalf()
+{
+    if (hp_ / startHp_ <= 0.5)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
+}
+
+NodeStatus Bear::HasFoundEnemy(GameObject* targetEnemy)
+{
+    targetEnemy_ = targetEnemy;
+
+    if (targetEnemy_ != nullptr)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
+}
+
+NodeStatus Bear::HasFoundFood(GameObject* targetFood)
+{
+    targetFood_ = targetFood;
+
+    if (targetFood_ != nullptr)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
+}
+
+NodeStatus Bear::IsTargetInAttackRange(GameObject* targetAnimal)
+{
+    targetEnemy_ = targetAnimal;
+
+    XMFLOAT3 position = targetEnemy_->GetPosition();
+
+    float distance =
+        (position.x - transform_.position_.x) * (position.x - transform_.position_.x) +
+        (position.z - transform_.position_.z) * (position.z - transform_.position_.z);
+
+    if (targetEnemy_ != nullptr && distance <= attackDistance_)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
+}

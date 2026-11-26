@@ -2,13 +2,12 @@
 #include "Engine/Model.h"
 #include <DirectXMath.h>
 #include "Player.h"
-#include "Meat.h"
 #include "ObjectList.h"
 #include "time.h"
 
 namespace
 {
-    Meat* meat;
+   
 }
 
 Rabbit::Rabbit(GameObject* parent)
@@ -38,37 +37,35 @@ void Rabbit::Initialize()
     height_ = 1.0f;
     moveSpeed_ = 0.1;
 
-    fleeTime_ = 600.0f;
+    fleeTime_ = 1200.0f;
     fleeTimer_ = fleeTime_;
 
     halfViewAngle_ = 70;
-    viewDistance_ = 1600;
+    viewDistance_ = 900;
     attackDistance_ = 25;
-
-
 
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
 
+    meat = nullptr;
+
     Collider* collider = new SphereCollider(
         { 0.0f, height_, 0.0f },
-        1.0f
-    );
+        1.0f);
 
     AddCollider(collider);//コライダーに追加
 
     //ビヘイビアツリーへの登録
-    deathSequence_.AddChild([this]() -> NodeStatus
+    deathSequence_.AddChild([this]()->NodeStatus
         {
             return IsDead();
         });
-
-    deathSequence_.AddChild([this]() -> NodeStatus
+    deathSequence_.AddChild([this]()->NodeStatus
         {
             return Die();
         });
 
-    fleeSequence_.AddChild([this]() -> NodeStatus
+    fleeSequence_.AddChild([this]()->NodeStatus
         {
             if (isFleeing_)
             {
@@ -76,44 +73,40 @@ void Rabbit::Initialize()
             }
 
             return HasFoundEnemy(
-                Animal::FindNearestVisibleTarget(ObjectList::GetAnimals())
-            );
+                Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
         });
-
-    fleeSequence_.AddChild([this]() -> NodeStatus
+    fleeSequence_.AddChild([this]()->NodeStatus
         {
             return Flee();
         });
 
-    eatSequence_.AddChild([this]() -> NodeStatus
-        {
-            return IsHealthBelowHalf();
-        });
-
-    eatSequence_.AddChild([this]() -> NodeStatus
+    //eatSequence_.AddChild([this]()->NodeStatus
+    //    {
+    //        return HasFoundEnemy(
+    //            Animal::FindNearestVisibleTarget(ObjectList::GetPlants()));
+    //    });
+    eatSequence_.AddChild([this]()->NodeStatus
         {
             return HasFoundFood(
-                Animal::FindNearestVisibleTarget(ObjectList::GetFoods())
-            );
+                Animal::FindNearestVisibleTarget(ObjectList::GetPlants()));
         });
-
-    eatSequence_.AddChild([this]() -> NodeStatus
+    eatSequence_.AddChild([this]()->NodeStatus
         {
             return Eat();
         });
 
     //ルートへの登録
-    root_.AddChild([this]() -> NodeStatus
+    root_.AddChild([this]()->NodeStatus
         {
             return deathSequence_.UpdateNode();
         });
 
-    root_.AddChild([this]() -> NodeStatus
+    root_.AddChild([this]()->NodeStatus
         {
             return fleeSequence_.UpdateNode();
         });
 
-    root_.AddChild([this]() -> NodeStatus
+    root_.AddChild([this]()->NodeStatus
         {
             return Wander();
         });
@@ -125,6 +118,11 @@ void Rabbit::Update()
     root_.UpdateNode();
 
     Animal::SnapToGround(height_);
+
+    if (transform_.position_.x > MapWidth) transform_.position_.x = MapWidth;
+    if (transform_.position_.x < -MapWidth) transform_.position_.x = -MapWidth;
+    if (transform_.position_.z > MapDepth) transform_.position_.z = MapDepth;
+    if (transform_.position_.z < -MapDepth) transform_.position_.z = -MapDepth;
 
     if (isDead_)
     {
@@ -184,6 +182,13 @@ NodeStatus Rabbit::Flee()
         fleeTimer_ = fleeTime_;
     }
 
+    return NodeStatus::Running;
+}
+
+NodeStatus Rabbit::Chase()
+{
+    Animal::DecideDirection(targetFood_);
+    Animal::Move(moveSpeed_ * 2);
     return NodeStatus::Running;
 }
 

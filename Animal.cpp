@@ -316,23 +316,23 @@ GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList)
     }
 
     //プレイヤーとも判定する
-    if (Animal::IsFindTarget(player_) && object != nullptr)
-    {
-        XMFLOAT3 playerPos = player_->GetPosition(); //プレイヤーの座標
-        XMFLOAT3 animalPos = object->GetPosition(); //動物の座標
+    //if (Animal::IsFindTarget(player_) && object != nullptr)
+    //{
+    //    XMFLOAT3 playerPos = player_->GetPosition(); //プレイヤーの座標
+    //    XMFLOAT3 animalPos = object->GetPosition(); //動物の座標
 
-        float playerDistance = Animal::GetDistance(player_); //自分自身からプレイヤーへの距離
-        float animalDistance = Animal::GetDistance(object); //自分自身から一番近い動物への距離
+    //    float playerDistance = Animal::GetDistance(player_); //自分自身からプレイヤーへの距離
+    //    float animalDistance = Animal::GetDistance(object); //自分自身から一番近い動物への距離
 
-        if (playerDistance < animalDistance)
-        {
-            object = player_;//プレイヤーと動物の距離を比べて近いほうをオブジェクトに入れる
-        }
-    }
-    else if (Animal::IsFindTarget(player_))
-    {
-        object = player_;
-    }
+    //    if (playerDistance < animalDistance)
+    //    {
+    //        object = player_;//プレイヤーと動物の距離を比べて近いほうをオブジェクトに入れる
+    //    }
+    //}
+    //else if (Animal::IsFindTarget(player_))
+    //{
+    //    object = player_;
+    //}
 
     return object;
 }

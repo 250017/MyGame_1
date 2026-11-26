@@ -1,6 +1,8 @@
 #pragma once
 #include "Animal.h"
 #include "BehaviorTree.h"
+#include "Meat.h"
+
 
 class Rabbit :
     public Animal
@@ -16,14 +18,15 @@ public:
 
     NodeStatus Die();
     NodeStatus Flee();
+    NodeStatus Chase();
     NodeStatus Eat();
     NodeStatus Wander();
 
     NodeStatus IsDead();
     NodeStatus IsHealthBelowHalf();
-    NodeStatus HasFoundEnemy(GameObject* pTarget_Enmey);
-    NodeStatus HasFoundFood(GameObject* pTarget_Food);
-    NodeStatus IsTargetInAttackRange(GameObject* pTarget_Animal);
+    NodeStatus HasFoundEnemy(GameObject* targetEnmey);
+    NodeStatus HasFoundFood(GameObject* targetFood);
+    NodeStatus IsTargetInAttackRange(GameObject* targetAnimal);
 
 private:
     XMFLOAT3 distinationPos_;
@@ -47,6 +50,7 @@ private:
     GameObject* targetEnemy_;
     GameObject* targetFood_;
 
+    Meat* meat;
 
 };
 

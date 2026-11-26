@@ -52,6 +52,8 @@ protected:
 
 
     //Animalで初期化する変数・定数
+    const int MapWidth = 75;
+    const int MapDepth = 75;
     const XMVECTOR Front = { 0, 0, 1, 0 };//前ベクトル
     const float StartY = 10.0f;
 

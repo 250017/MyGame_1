@@ -5,7 +5,7 @@
 #include "Bear.h"
 #include "Arrow.h"
 #include "Ground.h"
-#include "Mushroom.h"
+#include "Grass.h"
 #include "Rabbit.h"
 #include "ObjectList.h"
 
@@ -17,6 +17,7 @@ namespace
 	//カメラの注視点
 	const XMFLOAT3 CAMERA_INIT_TARGET = { 0.0f, 0.0f, 0.0f };
 
+	float timer = 0;
 	
 }
 
@@ -35,10 +36,12 @@ void TestScene::Initialize()
 	Instantiate<Player>(this);
 	//ObjectList::AddAnimal(Instantiate<Bear>(this));
 	Instantiate<Ground>(this);
-	ObjectList::AddFood(Instantiate<Mushroom>(this));
+	for (int i = 0; i < 5; i++) ObjectList::AddFood(Instantiate<Grass>(this));
 	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
+
+	ObjectList::AddAnimal(Instantiate<Bear>(this));
 	
 	hModel_ = Model::Load("Tree/Trees.fbx");
 }
@@ -46,7 +49,12 @@ void TestScene::Initialize()
 //更新
 void TestScene::Update()
 {
-	
+	timer++;
+	if (timer > 300)
+	{
+		ObjectList::AddPlant(Instantiate<Grass>(this));
+		timer = 0;
+	}
 }
 
 //描画
