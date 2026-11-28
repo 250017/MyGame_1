@@ -34,7 +34,7 @@ void TestScene::Initialize()
 	//‚Å‰Šú‰»
 	srand((unsigned int)time(NULL));
 	Instantiate<Player>(this);
-	//ObjectList::AddAnimal(Instantiate<Bear>(this));
+	ObjectList::AddAnimal(Instantiate<Bear>(this));
 	Instantiate<Ground>(this);
 	for (int i = 0; i < 5; i++) ObjectList::AddPlant(Instantiate<Grass>(this));
 	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
@@ -50,9 +50,10 @@ void TestScene::Initialize()
 void TestScene::Update()
 {
 	timer++;
-	if (timer > 300)
+	if (timer > 600)
 	{
 		ObjectList::AddPlant(Instantiate<Grass>(this));
+		ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 		timer = 0;
 	}
 }

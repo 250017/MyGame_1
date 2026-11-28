@@ -37,7 +37,7 @@ void Rabbit::Initialize()
     height_ = 1.0f;
     moveSpeed_ = 0.1;
 
-    fleeTime_ = 1200.0f;
+    fleeTime_ = 600.0f;
     fleeTimer_ = fleeTime_;
 
     halfViewAngle_ = 70;
@@ -156,6 +156,7 @@ void Rabbit::Update()
     {
         meat = Instantiate<Meat>(GetParent());
         meat->SetPosition(Rabbit::GetPosition());
+        ObjectList::AddFood(meat);
         KillMe();
     }
 }
@@ -311,9 +312,10 @@ NodeStatus Rabbit::HasFoundFood(GameObject* targetFood)
 
 NodeStatus Rabbit::IsTargetInEatRange(GameObject* targetFood)
 {
+    if (targetFood == nullptr) return NodeStatus::Failure;
     float distance = Animal::GetDistance(targetFood);
 
-    if (targetFood != nullptr && distance <= eatDistance_)
+    if (distance <= eatDistance_)
     {
         return NodeStatus::Success;
     }

@@ -27,6 +27,7 @@ public:
     NodeStatus HasFoundEnemy(GameObject* targetEnemy);
     NodeStatus HasFoundFood(GameObject* targetFood);
     NodeStatus IsTargetInAttackRange(GameObject* targetAnimal);
+    NodeStatus IsTargetInEatRange(GameObject* targetFood);
 
 private:
     XMFLOAT3 distinationPos_;
@@ -50,6 +51,7 @@ private:
     //見つけたターゲット
     GameObject* targetEnemy_;
     GameObject* targetFood_;
+
 
     Meat* meat;
 

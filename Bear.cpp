@@ -33,15 +33,18 @@ void Bear::Initialize()
     height_ = 3.0f;
     moveSpeed_ = 0.2;
 
-    fleeTime_ = 1200.0f;
+    fleeTime_ = 600.0f;
     fleeTimer_ = fleeTime_;
 
     halfViewAngle_ = 80;
     viewDistance_ = 1600;
     attackDistance_ = 25;
+    eatDistance_ = 4;
 
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
+
+    isEating_ = false;
 
     meat = nullptr;
 
@@ -65,9 +68,15 @@ void Bear::Initialize()
         {
             if (isFleeing_)
             {
+                eatTimer_ = 0;
+                isEating_ = false;
+                targetFood_ = nullptr;
                 return NodeStatus::Success;
             }
             if (hp_ / startHp_ > 0.5) return NodeStatus::Failure;
+            float distance = 200;
+            if (targetEnemy_ != nullptr) distance = Animal::GetDistance(targetEnemy_);
+            if (distance >= 16) return NodeStatus::Failure;    //近くに敵がいない
             return HasFoundEnemy(
                 Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
         });
@@ -75,29 +84,32 @@ void Bear::Initialize()
         {
             return Flee();
         });
+
+    eatSequence_.AddChild([this]()->NodeStatus
+        {
+            if (isEating_) return NodeStatus::Success;
+            if (!IsHealthBelowHalf()) return NodeStatus::Failure;
+            return IsTargetInEatRange(targetFood_);
+        });
+    eatSequence_.AddChild([this]()->NodeStatus
+        {
+            return Eat();
+        });
+
     chaseSequence_.AddChild([this]()->NodeStatus
         {
+            if (hp_ / startHp_ > 0.5)
             return HasFoundEnemy(
                 Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
+            return HasFoundFood(
+                Animal::FindNearestVisibleTarget(ObjectList::GetFoods()));
         });
     chaseSequence_.AddChild([this]()->NodeStatus
         {
             return Chase();
         });
 
-    eatSequence_.AddChild([this]()->NodeStatus
-        {
-            return IsHealthBelowHalf();
-        });
-    eatSequence_.AddChild([this]()->NodeStatus
-        {
-            return HasFoundFood(
-                Animal::FindNearestVisibleTarget(ObjectList::GetFoods()));
-        });
-    eatSequence_.AddChild([this]()->NodeStatus
-        {
-            return Eat();
-        });
+   
 
     //ルートへの登録
     root_.AddChild([this]()->NodeStatus
@@ -110,6 +122,10 @@ void Bear::Initialize()
             return fleeSequence_.UpdateNode();
         });
 
+    root_.AddChild([this]()->NodeStatus
+        {
+            return eatSequence_.UpdateNode();
+        });
     root_.AddChild([this]()->NodeStatus
         {
             return chaseSequence_.UpdateNode();
@@ -157,7 +173,7 @@ void Bear::OnCollision(GameObject* target)
     if (target->GetObjectName() == "Arrow")
     {
         // 当たった時の処理
-        hp_ = hp_ - 50;
+        hp_ = hp_ - 40;
         target->KillMe();
     }
 }
@@ -191,14 +207,28 @@ NodeStatus Bear::Flee()
 
 NodeStatus Bear::Chase()
 {
-    Animal::DecideDirection(targetEnemy_);
-    Animal::Move(moveSpeed_ * 2);
+    if (hp_ / startHp_ > 0.5) Animal::DecideDirection(targetEnemy_);
+    else Animal::DecideDirection(targetFood_);
+    Animal::Move(moveSpeed_ * 1.3);
     return NodeStatus::Running;
 }
 
 NodeStatus Bear::Eat()
 {
-    return NodeStatus::Success;
+    if (eatTimer_ == 0)
+    {
+        isEating_ = true;
+    }
+    eatTimer_++;
+    if (eatTimer_ > 180 || targetFood_ == nullptr)
+    {
+        isEating_ = false;
+        eatTimer_ = 0;
+        targetFood_->KillMe();
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Running;
 }
 
 NodeStatus Bear::Wander()
@@ -280,6 +310,19 @@ NodeStatus Bear::IsTargetInAttackRange(GameObject* targetAnimal)
         (position.z - transform_.position_.z) * (position.z - transform_.position_.z);
 
     if (targetEnemy_ != nullptr && distance <= attackDistance_)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
+}
+
+NodeStatus Bear::IsTargetInEatRange(GameObject* targetFood)
+{
+    if (targetFood == nullptr) return NodeStatus::Failure;
+    float distance = Animal::GetDistance(targetFood);
+
+    if (distance <= eatDistance_)
     {
         return NodeStatus::Success;
     }
