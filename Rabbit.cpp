@@ -37,11 +37,11 @@ void Rabbit::Initialize()
     height_ = 1.0f;
     moveSpeed_ = 0.1;
 
-    fleeTime_ = 600.0f;
+    fleeTime_ = 300.0f;
     fleeTimer_ = fleeTime_;
 
     halfViewAngle_ = 70;
-    viewDistance_ = 900;
+    viewDistance_ = 400;
     attackDistance_ = 25;
     eatDistance_ = 4;
 
@@ -203,7 +203,7 @@ NodeStatus Rabbit::Flee()
     }
 
     fleeTimer_--;
-    Animal::Move(moveSpeed_ * 2);
+    Animal::Move(moveSpeed_ * 3);
 
     if (fleeTimer_ < 0)
     {
@@ -255,7 +255,7 @@ NodeStatus Rabbit::Wander()
             hasDecidedDirection_ = true;
         }
 
-        Animal::Move(moveSpeed_);
+        Animal::Move(moveSpeed_ / 3);
     }
     else
     {

@@ -55,6 +55,6 @@ private:
 
     Meat* meat;
 
-
+    int hModel_2;
 };
 

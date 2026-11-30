@@ -6,6 +6,9 @@
 #include "ObjectList.h"
 #include "time.h"
 
+//デバック用
+#include "Engine/Input.h"
+
 Bear::Bear(GameObject* parent)
     : Animal(parent, "Bear", ObjectType::Animal)
 {
@@ -27,6 +30,7 @@ void Bear::Initialize()
     transform_.scale_ = XMFLOAT3(2.0f, 2.0f, 2.0f);
 
     hModel_ = Model::Load("Bear_1.fbx");
+    hModel_2 = Model::Load("Bear_2.fbx");
 
     startHp_ = 100.0f;
     hp_ = startHp_;
@@ -88,7 +92,7 @@ void Bear::Initialize()
     eatSequence_.AddChild([this]()->NodeStatus
         {
             if (isEating_) return NodeStatus::Success;
-            if (!IsHealthBelowHalf()) return NodeStatus::Failure;
+            if (IsHealthBelowHalf() == NodeStatus::Failure) return NodeStatus::Failure;
             return IsTargetInEatRange(targetFood_);
         });
     eatSequence_.AddChild([this]()->NodeStatus
@@ -144,6 +148,8 @@ void Bear::Update()
 
     Animal::SnapToGround(height_);
 
+    if (Input::IsKeyDown(DIK_B)) Animal::DecideDirection(player_);
+
     if (transform_.position_.x > MapWidth) transform_.position_.x = MapWidth;
     if (transform_.position_.x < -MapWidth) transform_.position_.x = -MapWidth;
     if (transform_.position_.z > MapDepth) transform_.position_.z = MapDepth;
@@ -155,12 +161,15 @@ void Bear::Update()
         meat->SetPosition(Bear::GetPosition());
         KillMe();
     }
+
 }
 
 void Bear::Draw()
 {
     Model::SetTransform(hModel_, transform_);
-    Model::Draw(hModel_);
+    Model::SetTransform(hModel_2, transform_);
+    if (hp_ / startHp_ < 0.5) Model::Draw(hModel_2);
+    else Model::Draw(hModel_);
     CollisionDraw();
 }
 
@@ -189,12 +198,14 @@ NodeStatus Bear::Flee()
     if (!isFleeing_)
     {
         //最初の方向に逃げ続ける
-        Animal::DecideEscapeDirection(targetEnemy_);
+        //Animal::DecideEscapeDirection(targetEnemy_);
         isFleeing_ = true;
     }
 
     fleeTimer_--;
     Animal::Move(moveSpeed_ * 2);
+
+    Animal::DecideEscapeDirection(targetEnemy_);
 
     if (fleeTimer_ < 0)
     {
@@ -224,6 +235,7 @@ NodeStatus Bear::Eat()
     {
         isEating_ = false;
         eatTimer_ = 0;
+        hp_ += 30;
         targetFood_->KillMe();
         return NodeStatus::Success;
     }
