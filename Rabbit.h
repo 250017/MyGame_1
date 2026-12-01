@@ -1,7 +1,5 @@
 #pragma once
 #include "Animal.h"
-#include "BehaviorTree.h"
-#include "Meat.h"
 
 
 class Rabbit :

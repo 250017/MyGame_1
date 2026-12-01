@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 #include "Meat.h"
+#include "BehaviorTree.h"
+
 
 class Animal : public GameObject
 {
