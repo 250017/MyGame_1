@@ -21,6 +21,8 @@ public:
 	static void AddPlant(GameObject* obj);
 	static void AddFood(GameObject* obj);
 
+	static void RemoveObject(GameObject* obj);
+
 private:
 	static vector<GameObject*> animals_;
 	static vector<GameObject*> plants_;

@@ -4,7 +4,7 @@
 #include "Ground.h"
 
 Grass::Grass(GameObject* pParent)
-	:GameObject(pParent, "Grass")
+	:GameObject(pParent, "Grass", ObjectType::Plant)
 {
 }
 

@@ -8,6 +8,7 @@
 #include "Grass.h"
 #include "Rabbit.h"
 #include "ObjectList.h"
+#include "Engine/Input.h"
 
 namespace
 {
@@ -18,6 +19,8 @@ namespace
 	const XMFLOAT3 CAMERA_INIT_TARGET = { 0.0f, 0.0f, 0.0f };
 
 	float timer = 0;
+
+	GameObject* bear;
 	
 }
 
@@ -34,11 +37,8 @@ void TestScene::Initialize()
 	//éûçèÇ≈èâä˙âª
 	srand((unsigned int)time(NULL));
 	Instantiate<Player>(this);
-	ObjectList::AddAnimal(Instantiate<Bear>(this));
 	Instantiate<Ground>(this);
 	for (int i = 0; i < 5; i++) ObjectList::AddPlant(Instantiate<Grass>(this));
-	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
-	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 
 	//ObjectList::AddAnimal(Instantiate<Bear>(this));
@@ -55,6 +55,16 @@ void TestScene::Update()
 		ObjectList::AddPlant(Instantiate<Grass>(this));
 		ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 		timer = 0;
+	}
+	if (Input::IsKeyDown(DIK_T))
+	{
+		bear = Instantiate<Bear>(this);
+		ObjectList::AddAnimal(bear);
+	}
+	if (Input::IsKeyDown(DIK_Y))
+	{
+		ObjectList::RemoveObject(bear);
+		bear->KillMe();
 	}
 }
 

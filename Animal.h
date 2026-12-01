@@ -4,6 +4,7 @@
 #include "Player.h"
 #include <string>
 #include <vector>
+#include "Meat.h"
 
 class Animal : public GameObject
 {
@@ -54,6 +55,8 @@ protected:
 
     float eatTimer_;
 
+   
+
     //Animalで初期化する変数・定数
     const int MapWidth = 75;
     const int MapDepth = 75;
@@ -74,4 +77,6 @@ protected:
 
     bool hasArrivedAtTarget_;
     bool isMoving_;
+
+    Meat* meat_;
 };
