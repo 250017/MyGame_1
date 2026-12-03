@@ -231,6 +231,12 @@ NodeStatus Rabbit::Eat()
     return NodeStatus::Running;
 }
 
+NodeStatus Rabbit::Idle()
+{
+
+    return NodeStatus::Running;
+}
+
 NodeStatus Rabbit::Wander()
 {
     if (timer_ / 60 < 2)

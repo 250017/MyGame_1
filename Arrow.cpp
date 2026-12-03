@@ -2,6 +2,7 @@
 #include "Engine/Model.h"
 #include "Engine/Collider.h"
 #include "Bear.h"
+#include "Engine/Input.h"
 
 namespace
 {
@@ -23,16 +24,30 @@ void Arrow::Initialize()
 	Collider* collider = new SphereCollider({ 0.0f, 0.0f, 0.0f }, 0.3f);
 	AddCollider(collider);
 	transform_.scale_ = XMFLOAT3(0.5f, 0.5f, 0.5f);
+
+	timer_ = 0.0f;
+	canMove_ = false;
 }
 
 void Arrow::Update()
 {
+	timer_ += 1.0f / 60.0f;
+	if (timer_ > 0.6f) transform_.position_.y -= 0.1f;
 	XMVECTOR vPos = XMLoadFloat3(&transform_.position_);//ロード：読み込み
 	XMVECTOR vMove = XMLoadFloat3(&move_);//ロード：読み込み
-	vPos = vPos + vMove;//弾の進行方向に移動する
-	XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
+
+	//キーを離したら矢を進ませる
+	if (Input::IsKeyUp(DIK_SPACE)) canMove_ = true;
+	if (canMove_) 
+	{
+		vPos = XMVectorAdd(vPos, vMove);
+		XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
+	}
+	
 
 	OnCollision(FindObject("Bear"));
+
+	if (timer_ > 5.0f) KillMe();
 }
 
 void Arrow::Draw()
