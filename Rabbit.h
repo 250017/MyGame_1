@@ -1,7 +1,5 @@
 #pragma once
 #include "Animal.h"
-#include "BehaviorTree.h"
-#include "Meat.h"
 
 
 class Rabbit :
@@ -20,6 +18,7 @@ public:
     NodeStatus Flee();
     NodeStatus MoveToPlant();
     NodeStatus Eat();
+    NodeStatus Idle();
     NodeStatus Wander();
 
     NodeStatus IsDead();

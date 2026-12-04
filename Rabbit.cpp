@@ -1,9 +1,10 @@
-#include "Rabbit.h"
+﻿#include "Rabbit.h"
 #include "Engine/Model.h"
 #include <DirectXMath.h>
 #include "Player.h"
 #include "ObjectList.h"
 #include "time.h"
+#include "Engine/Debug.h"
 
 namespace
 {
@@ -145,20 +146,7 @@ void Rabbit::Update()
     timer_++;
     root_.UpdateNode();
 
-    Animal::SnapToGround(height_);
-
-    if (transform_.position_.x > MapWidth) transform_.position_.x = MapWidth;
-    if (transform_.position_.x < -MapWidth) transform_.position_.x = -MapWidth;
-    if (transform_.position_.z > MapDepth) transform_.position_.z = MapDepth;
-    if (transform_.position_.z < -MapDepth) transform_.position_.z = -MapDepth;
-
-    if (isDead_)
-    {
-        meat = Instantiate<Meat>(GetParent());
-        meat->SetPosition(Rabbit::GetPosition());
-        ObjectList::AddFood(meat);
-        KillMe();
-    }
+    Animal::Update();
 }
 
 void Rabbit::Draw()
@@ -198,10 +186,10 @@ NodeStatus Rabbit::Flee()
     if (!isFleeing_)
     {
         //最初の方向に逃げ続ける
-        Animal::DecideEscapeDirection(targetEnemy_);
+        //Animal::DecideEscapeDirection(targetEnemy_);
         isFleeing_ = true;
     }
-
+    Animal::DecideEscapeDirection(targetEnemy_);
     fleeTimer_--;
     Animal::Move(moveSpeed_ * 3);
 
@@ -210,7 +198,7 @@ NodeStatus Rabbit::Flee()
         isFleeing_ = false;
         fleeTimer_ = fleeTime_;
     }
-
+    Debug::Log("逃げる", true);
     return NodeStatus::Running;
 }
 
@@ -218,6 +206,7 @@ NodeStatus Rabbit::MoveToPlant()
 {
     Animal::DecideDirection(targetFood_);
     Animal::Move(moveSpeed_ * 2);
+    Debug::Log("植物にむかう", true);
     return NodeStatus::Running;
 }
 
@@ -234,10 +223,17 @@ NodeStatus Rabbit::Eat()
     {
         isEating_ = false;
         eatTimer_ = 0;
+        ObjectList::RemoveObject(targetFood_);
         targetFood_->KillMe();
         return NodeStatus::Success;
     }
-   
+    Debug::Log("食べる", true);
+    return NodeStatus::Running;
+}
+
+NodeStatus Rabbit::Idle()
+{
+
     return NodeStatus::Running;
 }
 
@@ -261,7 +257,7 @@ NodeStatus Rabbit::Wander()
     {
         timer_ = 0;
     }
-
+    Debug::Log("はいかい", true);
     return NodeStatus::Running;
 }
 

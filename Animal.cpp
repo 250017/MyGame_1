@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <math.h>
+#include "ObjectList.h"
 
 using namespace std;
 
@@ -48,10 +49,43 @@ void Animal::Initialize()
     isEating_ = false;
 
     eatTimer_ = 0;
+
+    meat_ = nullptr;
 }
 
 void Animal::Update()
 {
+    Animal::SnapToGround(height_);
+    //移動制限処理
+    if (transform_.position_.x > MapWidth)
+    {
+        transform_.position_.x = MapWidth;
+        transform_.rotate_.y = transform_.rotate_.y + 180;
+    }
+    if (transform_.position_.x < -MapWidth)
+    {
+        transform_.position_.x = -MapWidth;
+        transform_.rotate_.y = transform_.rotate_.y + 180;
+    }
+    if (transform_.position_.z > MapDepth)
+    {
+        transform_.position_.z = MapDepth;
+        transform_.rotate_.y = transform_.rotate_.y + 180;
+    }
+    if (transform_.position_.z < -MapDepth)
+    {
+        transform_.position_.z = -MapDepth;
+        transform_.rotate_.y = transform_.rotate_.y + 180;
+    }
+
+    if (isDead_)
+    {
+        meat_ = Instantiate<Meat>(this->GetParent());
+        meat_->SetPosition(this->GetPosition());
+        ObjectList::AddFood(meat_);
+        ObjectList::RemoveObject(this);
+        KillMe();
+    }
 }
 
 void Animal::Draw()

@@ -140,6 +140,7 @@
     <ClCompile Include="Arrow.cpp" />
     <ClCompile Include="Bear.cpp" />
     <ClCompile Include="Animal.cpp" />
+    <ClCompile Include="Deer.cpp" />
     <ClCompile Include="Engine\Audio.cpp" />
     <ClCompile Include="Engine\BillBoard.cpp" />
     <ClCompile Include="Engine\BoxCollider.cpp" />
@@ -177,6 +178,7 @@
     <ClInclude Include="Bear.h" />
     <ClInclude Include="BehaviorTree.h" />
     <ClInclude Include="Animal.h" />
+    <ClInclude Include="Deer.h" />
     <ClInclude Include="Engine\Audio.h" />
     <ClInclude Include="Engine\BillBoard.h" />
     <ClInclude Include="Engine\BoxCollider.h" />

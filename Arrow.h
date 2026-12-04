@@ -15,7 +15,10 @@ public:
 
 	void SetMoveVector(XMFLOAT3 move) { move_ = move; }
 private:
+	float timer_;
 	int hModel_;
 	Transform arrowTransform;
 	XMFLOAT3 move_;
+
+	bool canMove_;
 };

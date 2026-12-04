@@ -146,21 +146,9 @@ void Bear::Update()
     timer_++;
     root_.UpdateNode();
 
-    Animal::SnapToGround(height_);
-
     if (Input::IsKeyDown(DIK_B)) Animal::DecideDirection(player_);
-
-    if (transform_.position_.x > MapWidth) transform_.position_.x = MapWidth;
-    if (transform_.position_.x < -MapWidth) transform_.position_.x = -MapWidth;
-    if (transform_.position_.z > MapDepth) transform_.position_.z = MapDepth;
-    if (transform_.position_.z < -MapDepth) transform_.position_.z = -MapDepth;
-
-    if (isDead_)
-    {
-        meat = Instantiate<Meat>(GetParent());
-        meat->SetPosition(Bear::GetPosition());
-        KillMe();
-    }
+    
+    Animal::Update();
 
 }
 
