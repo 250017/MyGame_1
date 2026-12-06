@@ -71,6 +71,7 @@ HRESULT FbxParts::Init(FbxNode *pNode)
 //頂点バッファ準備
 void FbxParts::InitVertex(fbxsdk::FbxMesh * mesh)
 {
+	if (mesh->GetLayer(0) == nullptr) return;
 	pVertexData_ = new VERTEX[vertexCount_];
 
 	for (DWORD poly = 0; poly < polygonCount_; poly++)
@@ -92,8 +93,11 @@ void FbxParts::InitVertex(fbxsdk::FbxMesh * mesh)
 			///////////////////////////頂点のＵＶ/////////////////////////////////////
 			FbxLayerElementUV * pUV = mesh->GetLayer(0)->GetUVs();
 			int uvIndex = mesh->GetTextureUVIndex(poly, vertex, FbxLayerElement::eTextureDiffuse);
-			FbxVector2  uv = pUV->GetDirectArray().GetAt(uvIndex);
-			pVertexData_[index].uv = XMFLOAT3((float)uv.mData[0], (float)(1.0f - uv.mData[1]), 0.0f);
+			if (pUV != nullptr)
+			{ 
+				FbxVector2 uv = pUV->GetDirectArray().GetAt(uvIndex);
+				pVertexData_[index].uv = XMFLOAT3((float)uv.mData[0], (float)(1.0f - uv.mData[1]), 0.0f);
+			}
 		}
 	}
 

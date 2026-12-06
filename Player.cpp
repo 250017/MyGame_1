@@ -13,7 +13,7 @@ namespace
 {
 	//定数
 	const XMFLOAT3 PlayerStartPos = XMFLOAT3(0.0f, 0.0f, 0.0f);
-	const float PlayerHeight = 4.0f;//プレイヤーの視点の高さ
+	const float PlayerHeight = 8.0f;//プレイヤーの視点の高さ
 
 	const float WINDOW_WIDTH = 1280.0f;
 	const float WINDOW_HEIGHT = 720.0f;

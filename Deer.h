@@ -17,6 +17,7 @@ public:
     NodeStatus Flee();
     NodeStatus MoveToPlant();
     NodeStatus Eat();
+    NodeStatus Idle();
     NodeStatus Wander();
 
     NodeStatus IsDead();

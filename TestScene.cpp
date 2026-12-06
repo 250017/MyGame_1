@@ -9,6 +9,7 @@
 #include "Rabbit.h"
 #include "ObjectList.h"
 #include "Engine/Input.h"
+#include "Deer.h"
 
 namespace
 {
@@ -38,6 +39,7 @@ void TestScene::Initialize()
 	srand((unsigned int)time(NULL));
 	Instantiate<Player>(this);
 	Instantiate<Ground>(this);
+	Instantiate<Deer>(this);
 	for (int i = 0; i < 5; i++) ObjectList::AddPlant(Instantiate<Grass>(this));
 	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 
