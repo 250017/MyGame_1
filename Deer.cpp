@@ -26,6 +26,7 @@ void Deer::Initialize()
     transform_.scale_ = XMFLOAT3(0.05f, 0.05f, 0.05f);
 
     hModel_ = Model::Load("Deer.fbx");
+    Model::SetAnimFrame(hModel_, 0, 60, 0.5);
 
     startHp_ = 50.0f;
     hp_ = startHp_;
