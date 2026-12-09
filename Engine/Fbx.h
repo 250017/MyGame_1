@@ -7,6 +7,7 @@
 
 class FbxParts;
 
+
 //レイキャスト用構造体
 struct RayCastData
 {
@@ -38,8 +39,10 @@ class Fbx
 	FbxManager* pFbxManager_;
 
 	//FBXファイルのシーン（Mayaで作ったすべての物体）を扱う
-	FbxScene*	pFbxScene_;
+	FbxScene* pFbxScene_;
 
+	//FBXのアニメーションの数
+	int animationCount_;
 
 	// アニメーションのフレームレート
 	FbxTime::EMode	_frameRate;
@@ -51,13 +54,15 @@ class Fbx
 	int _startFrame, _endFrame;
 
 
+	//animationのテイクのスタック
+	std::vector<FbxAnimStack*> animStack;
 
 
 
 	//ノードの中身を調べる
 	//引数：pNode		調べるノード
 	//引数：pPartsList	パーツのリスト
-	void CheckNode(FbxNode* pNode, std::vector<FbxParts*> *pPartsList);
+	void CheckNode(FbxNode* pNode, std::vector<FbxParts*>* pPartsList);
 
 
 
@@ -85,7 +90,9 @@ public:
 
 	//レイキャスト（レイを飛ばして当たり判定）
 	//引数：data	必要なものをまとめたデータ
-	void RayCast(RayCastData *data);
+	void RayCast(RayCastData* data);
+
+	bool IsValidAnimationIndex(int animationIdex);
+	bool GetAnimationFramRange(int animationIndex, int& startFrame, int& endFrame);
 
 };
-

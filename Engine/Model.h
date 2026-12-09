@@ -23,14 +23,27 @@ namespace Model
 		//行列
 		Transform 	transform;
 
+		//再生するアニメーションの番号
+		int animationNum;
+
+		//再生するアニメーションの名前
+		std::string animationName;
+
+
 		//アニメーションのフレーム
 		float nowFrame, animSpeed;
 		int startFrame, endFrame;
 
 
 		//初期化
-		ModelData() : pFbx(nullptr), nowFrame(0), startFrame(0), endFrame(0), animSpeed(0)
+		ModelData() : pFbx(nullptr), nowFrame(0), startFrame(0), endFrame(0), animSpeed(0), animationCount(0)
 		{
+		}
+
+		//アニメーションのテイクを設定
+		void SetAnimation(int animationNumber)
+		{
+			if (pFbx != nullptr)
 		}
 
 		//アニメーションのフレーム数をセット
@@ -60,6 +73,7 @@ namespace Model
 	//引数：matrix	ワールド行列
 	void Draw(int handle);
 	void Draw(int handle, int num);
+	void Draw(int handle, std::string animationName);
 
 	//任意のモデルを開放
 	//引数：handle	開放したいモデルの番号

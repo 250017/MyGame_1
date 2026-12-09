@@ -34,10 +34,22 @@ HRESULT Fbx::Load(std::string fileName)
 		return E_FAIL;
 	}
 	fbxImporter->Import(pFbxScene_);
+
+	animationCount_ = fbxImporter->GetSrcObjectCount<FbxAnimStack>();
+
+	for (int i = 0; i < animationCount_; i++)
+	{
+		animStack.push_back(fbxImporter->GetSrcObject<FbxAnimStack>(i));
+	}
+	
+	animationNum_ = 0;
+
 	fbxImporter->Destroy();
+
 
 	// アニメーションのタイムモードの取得
 	_frameRate = pFbxScene_->GetGlobalSettings().GetTimeMode();
+
 
 
 	//現在のカレントディレクトリを覚えておく
