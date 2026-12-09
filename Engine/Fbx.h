@@ -92,7 +92,7 @@ public:
 	//引数：data	必要なものをまとめたデータ
 	void RayCast(RayCastData* data);
 
-	bool IsValidAnimationIndex(int animationIdex);
-	bool GetAnimationFramRange(int animationIndex, int& startFrame, int& endFrame);
+	bool IsValidAnimationIndex(int animationIndex);
+	bool GetAnimationFrameRange(int animationIndex, int& startFrame, int& endFrame);
 
 };

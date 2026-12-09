@@ -190,3 +190,23 @@ void Fbx::RayCast(RayCastData * data)
 		parts_[i]->RayCast(data);
 	}
 }
+
+bool Fbx::IsValidAnimationIndex(int animationIndex)
+{
+	if (animationIndex >= 0 && animationIndex < animationCount_)
+	{
+		return true;
+	}
+	return false;
+}
+
+bool Fbx::GetAnimationFrameRange(int animationIndex, int& startFrame, int& endFrame)
+{
+	if (!IsValidAnimationIndex(animationIndex))
+	{
+		return false;
+	}
+	startFrame = animStack[animationIndex]->GetLocalTimeSpan().GetStart().GetFrameCount(_frameRate);
+	endFrame = animStack[animationIndex]->GetLocalTimeSpan().GetStop().GetFrameCount(_frameRate);
+	return true;
+}
