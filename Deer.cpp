@@ -60,11 +60,29 @@ void Deer::Initialize()
 
     isMoveToPlant = false;
 
+    actionRoll_ = 0;
+
     Collider* collider = new SphereCollider(
         { 0.0f, height_, 0.0f },
         1.0f);
 
     //ビヘイビアツリーへの登録
+    eatSequence_.AddChild([this]()->NodeStatus
+        {
+            if (isEating_) return NodeStatus::Success;
+            if (isMoveToPlant) return IsTargetInEatRange(targetFood_);
+            return NodeStatus::Failure;
+        });
+    eatSequence_.AddChild([this]()->NodeStatus
+        {
+            return Eat();
+        });
+    goToSequence_.AddChild([this]()->NodeStatus
+        {
+            if (isEating_) return NodeStatus::Failure;
+            return HasFoundFood(
+                Animal::FindNearestVisibleTarget(ObjectList::GetPlants()));
+        });
     idleSequence_.AddChild([this]()->NodeStatus
         {
             if (isWalking_) return NodeStatus::Failure;
@@ -126,7 +144,10 @@ NodeStatus Deer::Flee()
 
 NodeStatus Deer::MoveToPlant()
 {
-	return NodeStatus();
+    Animal::DecideDirection(targetFood_);
+    Animal::Move(moveSpeed_ * 2);
+    Debug::Log("植物にむかう", true);
+    return NodeStatus::Running;
 }
 
 NodeStatus Deer::Eat()

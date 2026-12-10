@@ -67,6 +67,7 @@ protected:
     bool isWiting_; //待機中か
     bool isWalking_; //徘徊中か
    
+    int actionRoll_;
 
     //Animalで初期化する変数・定数
     const int MapWidth = 75;
