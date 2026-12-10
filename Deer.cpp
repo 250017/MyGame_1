@@ -26,7 +26,8 @@ void Deer::Initialize()
     transform_.scale_ = XMFLOAT3(0.05f, 0.05f, 0.05f);
 
     hModel_ = Model::Load("Deer.fbx");
-    Model::SetAnimFrame(hModel_, 0, 60, 0.5);
+	Model::SetAnimSpeed(hModel_, 0.5f);
+	Model::SetAnimNum(hModel_, 5);
 
     startHp_ = 50.0f;
     hp_ = startHp_;
@@ -44,6 +45,17 @@ void Deer::Initialize()
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
 
+    animationNum_ = 0;
+    oldAnimationNum_ = 0;
+    animationStartFrame_ = 0;
+
+    idleTimer_ = 0;
+    eatTimer_ = 0;
+    walkingTimer_ = 0;
+
+    isWiting_ = false;
+    isWalking_ = false;
+
     meat = nullptr;
 
     isMoveToPlant = false;
@@ -51,17 +63,49 @@ void Deer::Initialize()
     Collider* collider = new SphereCollider(
         { 0.0f, height_, 0.0f },
         1.0f);
+
+    //ビヘイビアツリーへの登録
+    idleSequence_.AddChild([this]()->NodeStatus
+        {
+            if (isWalking_) return NodeStatus::Failure;
+            else if (isWiting_) return NodeStatus::Success;
+            else if (rand() % 5 != 4) return NodeStatus::Success;
+            return NodeStatus::Failure;
+        });
+    idleSequence_.AddChild([this]()->NodeStatus
+        {
+            return Idle();
+        });
+
+
+    //ルートへの登録
+    root_.AddChild([this]()->NodeStatus
+        {
+            return idleSequence_.UpdateNode();
+        });
+    root_.AddChild([this]()->NodeStatus
+        {
+            return Wander();
+        });
 }
 
 void Deer::Update()
 {
+    timer_++;
+    root_.UpdateNode();
+
 	Animal::Update();
 }
 
 void Deer::Draw()
 {
+    if (oldAnimationNum_ != animationNum_)
+    {
+        Model::SetAnimNum(hModel_, animationNum_);
+        oldAnimationNum_ = animationNum_;
+    }
 	Model::SetTransform(hModel_, transform_);
-	Model::Draw(hModel_);
+	Model::Draw(hModel_, Model::GetAnimName(hModel_, animationNum_));
 }
 
 void Deer::Release()
@@ -87,17 +131,62 @@ NodeStatus Deer::MoveToPlant()
 
 NodeStatus Deer::Eat()
 {
-	return NodeStatus();
+    if (eatTimer_ == 0)
+    {
+        isEating_ = true;
+        isMoveToPlant = false;
+    }
+    eatTimer_++;
+    if (eatTimer_ > EatTime || targetFood_ == nullptr)
+    {
+        isEating_ = false;
+        eatTimer_ = 0;
+        ObjectList::RemoveObject(targetFood_);
+		if (targetFood_ != nullptr) targetFood_->KillMe();
+        return NodeStatus::Success;
+    }
+    return NodeStatus::Running;
 }
 
 NodeStatus Deer::Idle()
 {
-	return NodeStatus();
+    if (idleTimer_ == 0)
+    {
+        isWiting_ = true;
+        animationNum_ = rand() % 3 + 6;
+    }
+    else if (Model::IsFinishAnimation(hModel_)) animationNum_ = rand() % 3 + 6;
+    idleTimer_++;
+    if (idleTimer_ > IdleTime)
+    {
+        isWiting_ = false;
+        idleTimer_ = 0;
+    }
+    return NodeStatus::Running;
 }
 
 NodeStatus Deer::Wander()
 {
-	return NodeStatus();
+    animationNum_ = 12;
+    if (walkingTimer_ == 0)
+    {
+        hasDecidedDirection_ = false;
+        isWalking_ = true;
+    }
+    if (!hasDecidedDirection_)
+    {
+        Animal::DecideRandomDirection();
+        hasDecidedDirection_ = true;
+    }
+    walkingTimer_++;
+    Animal::Move(moveSpeed_);
+    if (walkingTimer_ > WalkingTime)
+    {
+        isWalking_ = false;
+        walkingTimer_ = 0;
+    }
+
+    return NodeStatus::Running;
 }
 
 NodeStatus Deer::IsDead()
@@ -117,7 +206,15 @@ NodeStatus Deer::HasFoundEnemy(GameObject* targetEnmey)
 
 NodeStatus Deer::HasFoundFood(GameObject* targetFood)
 {
-	return NodeStatus();
+    targetFood_ = targetFood;
+
+    if (targetFood_ != nullptr)
+    {
+        isMoveToPlant = true;
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
 }
 
 NodeStatus Deer::IsTargetInEatRange(GameObject* targetFood)

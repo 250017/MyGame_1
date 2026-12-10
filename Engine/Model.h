@@ -23,27 +23,58 @@ namespace Model
 		//行列
 		Transform 	transform;
 
-		//再生するアニメーションの番号
-		int animationNum;
-
-		//再生するアニメーションの名前
-		std::string animationName;
-
-
 		//アニメーションのフレーム
 		float nowFrame, animSpeed;
 		int startFrame, endFrame;
 
+		bool isAnimationFinished;
+
 
 		//初期化
-		ModelData() : pFbx(nullptr), nowFrame(0), startFrame(0), endFrame(0), animSpeed(0), animationCount(0)
+		ModelData() : pFbx(nullptr), nowFrame(0), startFrame(0), endFrame(0), animSpeed(0)
 		{
 		}
 
-		//アニメーションのテイクを設定
-		void SetAnimation(int animationNumber)
+		//再生するアニメーションの番号をセット
+		void SetAnimNum(int num)
 		{
-			if (pFbx != nullptr)
+			if (pFbx->IsValidAnimationIndex(num))
+			{
+				isAnimationFinished = false;
+				pFbx->SetAnimationIndex(num);
+				pFbx->GetAnimationFrameRange(num, startFrame, endFrame);
+				SetAnimFrame(startFrame, endFrame, animSpeed);
+			}
+		}
+
+		void FinishAnimation()
+		{
+			isAnimationFinished = true;
+		}
+
+
+		bool IsFinishAnimation()
+		{
+			return isAnimationFinished;
+		}
+
+		std::string GetAnimName(int num)
+		{
+			if (pFbx->IsValidAnimationIndex(num))
+			{
+				return pFbx->GetAnimationName(num);
+			}
+			return std::string();
+		}
+
+		void SetAnimationSpeed(float speed)
+		{
+			animSpeed = speed;
+		}
+
+		void SetAnimationStartFrame(int frame)
+		{
+			startFrame = frame;
 		}
 
 		//アニメーションのフレーム数をセット
@@ -83,6 +114,15 @@ namespace Model
 	//（シーンが切り替わるときは必ず実行）
 	void AllRelease();
 
+	//アニメーションの番号をセット
+	//引数：handle	設定したいモデルの番号
+	void SetAnimNum(int handle, int num);
+
+	//アニメーションの速度をセット
+	void SetAnimSpeed(int handle, float speed);
+
+	std::string GetAnimName(int handle, int num);
+
 	//アニメーションのフレーム数をセット
 	//引数：handle		設定したいモデルの番号
 	//引数：startFrame	開始フレーム
@@ -114,5 +154,7 @@ namespace Model
 	//引数：handle	判定したいモデルの番号
 	//引数：data	必要なものをまとめたデータ
 	void RayCast(int handle, RayCastData *data);
+
+	bool IsFinishAnimation(int handle);
 
 };

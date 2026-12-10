@@ -79,7 +79,10 @@ namespace Model
 
 		//最後までアニメーションしたら戻す
 		if (_datas[handle]->nowFrame > (float)_datas[handle]->endFrame)
+		{
 			_datas[handle]->nowFrame = (float)_datas[handle]->startFrame;
+			_datas[handle]->FinishAnimation(); 
+		}
 
 
 
@@ -101,7 +104,11 @@ namespace Model
 
 		//最後までアニメーションしたら戻す
 		if (_datas[handle]->nowFrame > (float)_datas[handle]->endFrame)
+		{
 			_datas[handle]->nowFrame = (float)_datas[handle]->startFrame;
+			_datas[handle]->FinishAnimation();
+		}
+			
 
 
 
@@ -118,21 +125,24 @@ namespace Model
 			return;
 		}
 
+
 		//アニメーションを進める
 		_datas[handle]->nowFrame += _datas[handle]->animSpeed;
 
 		//最後までアニメーションしたら戻す
 		if (_datas[handle]->nowFrame > (float)_datas[handle]->endFrame)
+		{
 			_datas[handle]->nowFrame = (float)_datas[handle]->startFrame;
+			_datas[handle]->FinishAnimation();
+		}
 
 
 
 		if (_datas[handle]->pFbx)
 		{
-			_datas[handle]->pFbx->Draw(_datas[handle]->transform, (int)_datas[handle]->nowFrame);
+			_datas[handle]->pFbx->Draw(_datas[handle]->transform, (int)_datas[handle]->nowFrame, animationName);
 		}
 	}
-
 
 	//任意のモデルを開放
 	void Release(int handle)
@@ -176,6 +186,22 @@ namespace Model
 			}
 		}
 		_datas.clear();
+	}
+
+	void SetAnimNum(int handle, int num)
+	{
+		_datas[handle]->SetAnimNum(num);
+	}
+
+	void SetAnimSpeed(int handle, float speed)
+	{
+		_datas[handle]->SetAnimationSpeed(speed);
+	}
+
+	std::string GetAnimName(int handle, int num)
+	{
+		std::string name = _datas[handle]->GetAnimName(num);
+		return name;
 	}
 
 
@@ -235,5 +261,9 @@ namespace Model
 			XMStoreFloat3(&data->dir, vecDir);
 
 			_datas[handle]->pFbx->RayCast(data); 
+	}
+	bool IsFinishAnimation(int handle)
+	{
+		return _datas[handle]->IsFinishAnimation();
 	}
 }

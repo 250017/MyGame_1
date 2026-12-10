@@ -41,7 +41,7 @@ void TestScene::Initialize()
 	Instantiate<Ground>(this);
 	Instantiate<Deer>(this);
 	for (int i = 0; i < 5; i++) ObjectList::AddPlant(Instantiate<Grass>(this));
-	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
+	//ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 
 	//ObjectList::AddAnimal(Instantiate<Bear>(this));
 	
@@ -55,7 +55,7 @@ void TestScene::Update()
 	if (timer > 600)
 	{
 		ObjectList::AddPlant(Instantiate<Grass>(this));
-		ObjectList::AddAnimal(Instantiate<Rabbit>(this));
+	//	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 		timer = 0;
 	}
 	if (Input::IsKeyDown(DIK_T))

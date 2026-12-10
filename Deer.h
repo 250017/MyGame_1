@@ -44,6 +44,8 @@ private:
     Sequence goToSequence_;
     //回復条件と食事処理
     Sequence eatSequence_;
+    //待機処理
+    Sequence idleSequence_;
 
 
     //見つけたターゲット
@@ -53,5 +55,9 @@ private:
     Meat* meat;
 
     bool isMoveToPlant;
+
+    const int IdleTime = 600;
+    const int WalkingTime = 300;
+    const int EatTime = 600;
 };
 

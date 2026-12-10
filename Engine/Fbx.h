@@ -44,6 +44,9 @@ class Fbx
 	//FBXのアニメーションの数
 	int animationCount_;
 
+	//再生するアニメーションの番号
+	int animationNum_;
+
 	// アニメーションのフレームレート
 	FbxTime::EMode	_frameRate;
 
@@ -80,6 +83,7 @@ public:
 	//引数：World	ワールド行列
 	void    Draw(Transform& transform, int frame);
 	void	Draw(Transform& transform, int frame, int partsNum);
+	void Draw(Transform& transform, int frame, std::string animationName);
 	//解放
 	void    Release();
 
@@ -93,6 +97,8 @@ public:
 	void RayCast(RayCastData* data);
 
 	bool IsValidAnimationIndex(int animationIndex);
+	void SetAnimationIndex(int animationIndex);
+	std::string GetAnimationName(int animationIndex);
 	bool GetAnimationFrameRange(int animationIndex, int& startFrame, int& endFrame);
 
 };

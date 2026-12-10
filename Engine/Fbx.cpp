@@ -34,18 +34,19 @@ HRESULT Fbx::Load(std::string fileName)
 		return E_FAIL;
 	}
 	fbxImporter->Import(pFbxScene_);
+	fbxImporter->Destroy();
 
-	animationCount_ = fbxImporter->GetSrcObjectCount<FbxAnimStack>();
+	animationCount_ = pFbxScene_->GetSrcObjectCount<FbxAnimStack>();
 
 	for (int i = 0; i < animationCount_; i++)
 	{
-		animStack.push_back(fbxImporter->GetSrcObject<FbxAnimStack>(i));
+		animStack.push_back(pFbxScene_->GetSrcObject<FbxAnimStack>(i));
+		std::string name = animStack[i]->GetName();
 	}
 	
-	animationNum_ = 0;
 
-	fbxImporter->Destroy();
-
+	
+	
 
 	// アニメーションのタイムモードの取得
 	_frameRate = pFbxScene_->GetGlobalSettings().GetTimeMode();
@@ -166,7 +167,6 @@ void Fbx::Draw(Transform& transform, int frame, int partsNum)
 	FbxTime     time;
 	time.SetTime(0, 0, 0, frame, 0, 0, _frameRate);
 
-
 	//スキンアニメーション（ボーン有り）の場合
 	if (parts_[partsNum]->GetSkinInfo() != nullptr)
 	{
@@ -177,6 +177,42 @@ void Fbx::Draw(Transform& transform, int frame, int partsNum)
 	else
 	{
 		parts_[partsNum]->DrawMeshAnime(transform, time, pFbxScene_);
+	}
+}
+
+void Fbx::Draw(Transform& transform, int frame, std::string animationName)
+{
+	Direct3D::SetBlendMode(Direct3D::BLEND_DEFAULT);
+
+	for (int i = 0; i < animationCount_; i++)
+	{
+		if (animStack[i]->GetName() == animationName)
+		{
+			animationNum_ = i;
+			break;
+		}
+	}
+
+	//パーツを1個ずつ描画
+	for (int k = 0; k < parts_.size(); k++)
+	{
+		pFbxScene_->SetCurrentAnimationStack(animStack[animationNum_]);
+		// その瞬間の自分の姿勢行列を得る
+		FbxTime     time;
+		time.SetTime(0, 0, 0, frame, 0, 0, _frameRate);
+
+
+		//スキンアニメーション（ボーン有り）の場合
+		if (parts_[k]->GetSkinInfo() != nullptr)
+		{
+			parts_[k]->DrawSkinAnime(transform, time);
+		}
+
+		//メッシュアニメーションの場合
+		else
+		{
+			parts_[k]->DrawMeshAnime(transform, time, pFbxScene_);
+		}
 	}
 }
 
@@ -198,6 +234,16 @@ bool Fbx::IsValidAnimationIndex(int animationIndex)
 		return true;
 	}
 	return false;
+}
+
+void Fbx::SetAnimationIndex(int animationIndex)
+{
+	animationNum_ = animationIndex;
+}
+
+std::string Fbx::GetAnimationName(int animationIndex)
+{
+	return animStack[animationIndex]->GetName();
 }
 
 bool Fbx::GetAnimationFrameRange(int animationIndex, int& startFrame, int& endFrame)

@@ -55,8 +55,17 @@ protected:
 
     bool isEating_;
 
-    float eatTimer_;
 
+    int animationNum_; //再生するアニメーション
+    int oldAnimationNum_;
+	int animationStartFrame_; //アニメーションのフレーム数
+
+    float eatTimer_;
+    int idleTimer_;
+    int walkingTimer_;
+
+    bool isWiting_; //待機中か
+    bool isWalking_; //徘徊中か
    
 
     //Animalで初期化する変数・定数

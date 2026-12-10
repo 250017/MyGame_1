@@ -13,7 +13,7 @@ Ground::~Ground()
 void Ground::Initialize()
 {
 	//モデルの読み込み
-	hModel_ = Model::Load("Ground_2.fbx");
+	hModel_ = Model::Load("Ground.fbx");
 	assert(hModel_ >= 0);//モデルの読み込みに失敗していないか確認
 	transform_.position_ = { 0.0f, 0.0f, 0.0f };
 	transform_.scale_ = { 1.0f, 0.5f, 1.0f };
