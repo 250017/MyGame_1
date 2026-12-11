@@ -59,5 +59,10 @@ private:
     const int IdleTime = 600;
     const int WalkingTime = 300;
     const int EatTime = 600;
+
+    //行動を決定する時に目安の格率
+	const int GoToRate = 15;
+	const int WanderRate = 20;
+	const int IdleRate = 65;
 };
 

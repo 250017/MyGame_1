@@ -54,7 +54,7 @@ void TestScene::Update()
 	timer++;
 	if (timer > 600)
 	{
-		ObjectList::AddPlant(Instantiate<Grass>(this));
+		//ObjectList::AddPlant(Instantiate<Grass>(this));
 	//	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 		timer = 0;
 	}
