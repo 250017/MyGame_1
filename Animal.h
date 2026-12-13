@@ -11,7 +11,9 @@
 class Animal : public GameObject
 {
 public:
-    Animal(GameObject* parent, const std::string& name, ObjectType type);
+    Animal(GameObject* parent, const std::string& name, ObjectType type, 
+        float height, float startHp, float fleeTime, float halfViewAngle,
+        float viewDistance, float attackDistance, float eatDistance);
     ~Animal();
 
     void Initialize() override;
@@ -40,18 +42,19 @@ protected:
     //各オブジェクトで初期化する変数・定数
     int hModel_;
 
-    float startHp_; //基準のHP
+    const float Height; //高さ
+    const float StartHp; //基準のHP
+    const float FleeTime; //逃げる時間
+    const float HalfViewAngle; //視野角の半分
+    const float ViewDistance; //見える距離
+    const float AttackDistance; //攻撃できる距離
+    const float EatDistance; //食べられる距離
+
     float hp_; //現在のHP
-    float height_;
+    
     float moveSpeed_;
 
     float fleeTimer_; //逃げている時間
-    float fleeTime_; //逃げる時間
-
-    float halfViewAngle_; //視野角の半分
-    float viewDistance_; //見える距離
-    float attackDistance_; //攻撃出来る距離
-    float eatDistance_; //食べれる距離
 
     bool isEating_;
 

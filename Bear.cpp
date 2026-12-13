@@ -10,7 +10,8 @@
 #include "Engine/Input.h"
 
 Bear::Bear(GameObject* parent)
-    : Animal(parent, "Bear", ObjectType::Animal)
+    : Animal(parent, "Bear", ObjectType::Animal,
+        2.0f, 100.0f, 120.0f, 70.0f, 400.0f, 25.0f, 25.0f)
 {
 }
 
@@ -32,18 +33,10 @@ void Bear::Initialize()
     hModel_ = Model::Load("Bear_1.fbx");
     hModel_2 = Model::Load("Bear_2.fbx");
 
-    startHp_ = 100.0f;
-    hp_ = startHp_;
-    height_ = 3.0f;
+    hp_ = StartHp;
     moveSpeed_ = 0.2;
 
-    fleeTime_ = 600.0f;
-    fleeTimer_ = fleeTime_;
-
-    halfViewAngle_ = 80;
-    viewDistance_ = 1600;
-    attackDistance_ = 25;
-    eatDistance_ = 4;
+    fleeTimer_ = FleeTime;
 
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
@@ -53,7 +46,7 @@ void Bear::Initialize()
     meat = nullptr;
 
     Collider* collider = new SphereCollider(
-        { 0.0f, height_, 0.0f },
+        { 0.0f, Height, 0.0f },
         3.0f);
 
     AddCollider(collider); //コライダーに追加
@@ -77,7 +70,7 @@ void Bear::Initialize()
                 targetFood_ = nullptr;
                 return NodeStatus::Success;
             }
-            if (hp_ / startHp_ > 0.5) return NodeStatus::Failure;
+            if (hp_ / StartHp > 0.5) return NodeStatus::Failure;
             float distance = 200;
             if (targetEnemy_ != nullptr) distance = Animal::GetDistance(targetEnemy_);
             if (distance >= 16) return NodeStatus::Failure;    //近くに敵がいない
@@ -102,7 +95,7 @@ void Bear::Initialize()
 
     chaseSequence_.AddChild([this]()->NodeStatus
         {
-            if (hp_ / startHp_ > 0.5)
+            if (hp_ / StartHp > 0.5)
             return HasFoundEnemy(
                 Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
             return HasFoundFood(
@@ -156,7 +149,7 @@ void Bear::Draw()
 {
     Model::SetTransform(hModel_, transform_);
     Model::SetTransform(hModel_2, transform_);
-    if (hp_ / startHp_ < 0.5) Model::Draw(hModel_2);
+    if (hp_ / StartHp < 0.5) Model::Draw(hModel_2);
     else Model::Draw(hModel_);
     CollisionDraw();
 }
@@ -198,7 +191,7 @@ NodeStatus Bear::Flee()
     if (fleeTimer_ < 0)
     {
         isFleeing_ = false;
-        fleeTimer_ = fleeTime_;
+        fleeTimer_ = FleeTime;
     }
 
     return NodeStatus::Running;
@@ -206,7 +199,7 @@ NodeStatus Bear::Flee()
 
 NodeStatus Bear::Chase()
 {
-    if (hp_ / startHp_ > 0.5) Animal::DecideDirection(targetEnemy_);
+    if (hp_ / StartHp > 0.5) Animal::DecideDirection(targetEnemy_);
     else Animal::DecideDirection(targetFood_);
     Animal::Move(moveSpeed_ * 1.3);
     return NodeStatus::Running;
@@ -267,7 +260,7 @@ NodeStatus Bear::IsDead()
 
 NodeStatus Bear::IsHealthBelowHalf()
 {
-    if (hp_ / startHp_ <= 0.5)
+    if (hp_ / StartHp <= 0.5)
     {
         return NodeStatus::Success;
     }
@@ -309,7 +302,7 @@ NodeStatus Bear::IsTargetInAttackRange(GameObject* targetAnimal)
         (position.x - transform_.position_.x) * (position.x - transform_.position_.x) +
         (position.z - transform_.position_.z) * (position.z - transform_.position_.z);
 
-    if (targetEnemy_ != nullptr && distance <= attackDistance_)
+    if (targetEnemy_ != nullptr && distance <= AttackDistance)
     {
         return NodeStatus::Success;
     }
@@ -322,7 +315,7 @@ NodeStatus Bear::IsTargetInEatRange(GameObject* targetFood)
     if (targetFood == nullptr) return NodeStatus::Failure;
     float distance = Animal::GetDistance(targetFood);
 
-    if (distance <= eatDistance_)
+    if (distance <= EatDistance)
     {
         return NodeStatus::Success;
     }

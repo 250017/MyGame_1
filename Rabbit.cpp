@@ -12,7 +12,8 @@ namespace
 }
 
 Rabbit::Rabbit(GameObject* parent)
-    : Animal(parent, "Rabbit", ObjectType::Animal)
+    : Animal(parent, "Rabbit", ObjectType::Animal, 
+        1.0f, 50.0f, 120.0f, 70, 400, 25, 25)
 {
 }
 
@@ -33,18 +34,10 @@ void Rabbit::Initialize()
 
     hModel_ = Model::Load("Rabbit.fbx");
 
-    startHp_ = 50.0f;
-    hp_ = startHp_;
-    height_ = 1.0f;
+    hp_ = StartHp;
     moveSpeed_ = 0.1;
 
-    fleeTime_ = 300.0f;
-    fleeTimer_ = fleeTime_;
-
-    halfViewAngle_ = 70;
-    viewDistance_ = 400;
-    attackDistance_ = 25;
-    eatDistance_ = 4;
+    fleeTimer_ = FleeTime;
 
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
@@ -54,7 +47,7 @@ void Rabbit::Initialize()
     isMoveToPlant = false;
 
     Collider* collider = new SphereCollider(
-        { 0.0f, height_, 0.0f },
+        { 0.0f, Height, 0.0f },
         1.0f);
 
     AddCollider(collider);//コライダーに追加
@@ -196,7 +189,7 @@ NodeStatus Rabbit::Flee()
     if (fleeTimer_ < 0)
     {
         isFleeing_ = false;
-        fleeTimer_ = fleeTime_;
+        fleeTimer_ = FleeTime;
     }
     Debug::Log("逃げる", true);
     return NodeStatus::Running;
@@ -273,7 +266,7 @@ NodeStatus Rabbit::IsDead()
 
 NodeStatus Rabbit::IsHealthBelowHalf()
 {
-    if (hp_ / startHp_ <= 0.5)
+    if (hp_ / StartHp <= 0.5)
     {
         return NodeStatus::Success;
     }
@@ -311,7 +304,7 @@ NodeStatus Rabbit::IsTargetInEatRange(GameObject* targetFood)
     if (targetFood == nullptr) return NodeStatus::Failure;
     float distance = Animal::GetDistance(targetFood);
 
-    if (distance <= eatDistance_)
+    if (distance <= EatDistance)
     {
         return NodeStatus::Success;
     }

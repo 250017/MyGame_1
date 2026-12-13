@@ -14,9 +14,14 @@ namespace
 
 }
 
-Animal::Animal(GameObject* parent, const std::string& name, ObjectType type)
+Animal::Animal(GameObject* parent, const std::string& name, ObjectType type,
+    float height, float startHp, float fleeTime, float halfViewAngle, 
+    float viewDistance, float attackDistance, float eatDistance)
     : GameObject(parent, name, type)
+    , Height(height), StartHp(startHp), FleeTime(fleeTime), HalfViewAngle(halfViewAngle),
+    ViewDistance(viewDistance),AttackDistance(attackDistance), EatDistance(eatDistance)
 {
+
 }
 
 Animal::~Animal()
@@ -55,7 +60,7 @@ void Animal::Initialize()
 
 void Animal::Update()
 {
-    Animal::SnapToGround(height_);
+    Animal::SnapToGround(Height);
     //移動制限処理
     if (transform_.position_.x > MapWidth)
     {
@@ -130,7 +135,7 @@ bool Animal::IsFindTarget(GameObject* target)
             modifyDirection = modifyDirection + 360.0f;
         }
 
-        if (abs(modifyDirection) < halfViewAngle_)
+        if (abs(modifyDirection) < HalfViewAngle)
         {
             return true;
         }
@@ -155,7 +160,7 @@ bool Animal::IsTargetNearby(GameObject* target)
             (targetPos.x - transform_.position_.x) * (targetPos.x - transform_.position_.x) +
             (targetPos.z - transform_.position_.z) * (targetPos.z - transform_.position_.z);
 
-        if (distance < viewDistance_)
+        if (distance < ViewDistance)
         {
             return true;
         }

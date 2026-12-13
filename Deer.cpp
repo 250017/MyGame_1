@@ -8,7 +8,8 @@
 
 
 Deer::Deer(GameObject* pParent)
-	:Animal(pParent, "Deer", ObjectType::Animal)
+	:Animal(pParent, "Deer", ObjectType::Animal, 
+        3.0f, 50.0f, 120.0f, 70, 400, 25, 25)
 {}
 
 Deer::~Deer()
@@ -29,18 +30,12 @@ void Deer::Initialize()
 	Model::SetAnimSpeed(hModel_, 0.5f);
 	Model::SetAnimNum(hModel_, 5);
 
-    startHp_ = 50.0f;
-    hp_ = startHp_;
-    height_ = 3.0f;
+    hp_ = StartHp;
+
     moveSpeed_ = 0.1;
 
-    fleeTime_ = 120.0f;
-    fleeTimer_ = fleeTime_;
-
-    halfViewAngle_ = 70;
-    viewDistance_ = 400;
-    attackDistance_ = 25;
-    eatDistance_ = 4;
+   
+    fleeTimer_ = FleeTime;
 
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
@@ -65,14 +60,12 @@ void Deer::Initialize()
     actionRoll_ = 0;
 
     Collider* collider = new SphereCollider(
-        { 0.0f, height_, 0.0f },
+        { 0.0f, Height, 0.0f },
         1.0f);
 
     //ビヘイビアツリーへの登録
     eatSequence_.AddChild([this]()->NodeStatus
         {
-			
-			if (isWalking_) return NodeStatus::Failure;
             if (isEating_) return NodeStatus::Success;
             if (isMoveToPlant) return IsTargetInEatRange(targetFood_);
             return NodeStatus::Failure;
@@ -83,13 +76,14 @@ void Deer::Initialize()
         });
     goToSequence_.AddChild([this]()->NodeStatus
         {
-            if (isWalking_) return NodeStatus::Failure;
 			if (isMoveToPlant) return NodeStatus::Success;
-            if (actionRoll_ <= GoToRate) 
-                return HasFoundFood(
+            return HasFoundFood(
                 Animal::FindNearestVisibleTarget(ObjectList::GetPlants()));
-			return NodeStatus::Failure;
         });
+	goToSequence_.AddChild([this]()->NodeStatus
+		{
+			return MoveToPlant();
+		});
     idleSequence_.AddChild([this]()->NodeStatus
         {
             if (isWalking_) return NodeStatus::Failure;
@@ -106,14 +100,19 @@ void Deer::Initialize()
     //ルートへの登録
     root_.AddChild([this]()->NodeStatus
         {
+			if (actionRoll_ >= EatRate) return NodeStatus::Failure;
             return eatSequence_.UpdateNode();
         });
 	root_.AddChild([this]()->NodeStatus
 		{
+			if (actionRoll_ >= EatRate) return NodeStatus::Failure;
 			return goToSequence_.UpdateNode();
 		});
     root_.AddChild([this]()->NodeStatus
         {
+			//乱数がEatなのに、食べる対象がない場合は失敗にする
+			if (actionRoll_ >= EatRate + IdleRate || actionRoll_ < EatRate) 
+                return NodeStatus::Failure;
             return idleSequence_.UpdateNode();
         });
     root_.AddChild([this]()->NodeStatus
@@ -131,6 +130,8 @@ void Deer::Update()
 		isActionFinished_ = false;
     }
     root_.UpdateNode();
+
+	Debug::Log("actionRoll_:" + std::to_string(actionRoll_), true);
 
 	Animal::Update();
 }
@@ -164,7 +165,7 @@ NodeStatus Deer::Flee()
 
 NodeStatus Deer::MoveToPlant()
 {
-	if (isMoveToPlant == false)
+	if (!isMoveToPlant)
 	{
 		isMoveToPlant = true;
         Animal::DecideDirection(targetFood_);
@@ -172,7 +173,7 @@ NodeStatus Deer::MoveToPlant()
 
 	}
     Animal::Move(moveSpeed_ * 2);
-    Debug::Log("植物にむかう", true);
+    Debug::Log("gotoPlant", true);
     return NodeStatus::Running;
 }
 
@@ -261,7 +262,6 @@ NodeStatus Deer::HasFoundFood(GameObject* targetFood)
 
     if (targetFood_ != nullptr)
     {
-        isMoveToPlant = true;
         return NodeStatus::Success;
     }
 
@@ -270,5 +270,13 @@ NodeStatus Deer::HasFoundFood(GameObject* targetFood)
 
 NodeStatus Deer::IsTargetInEatRange(GameObject* targetFood)
 {
-	return NodeStatus();
+    if (targetFood == nullptr) return NodeStatus::Failure;
+    float distance = Animal::GetDistance(targetFood);
+
+    if (distance <= EatDistance)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
 }
