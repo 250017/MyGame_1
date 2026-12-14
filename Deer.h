@@ -11,7 +11,7 @@ public:
     void Update() override;
     void Draw() override;
     void Release() override;
-    void OnCollision(GameObject* target) override;
+    AnimalSettings GetSettings();
 
     //行動
     NodeStatus Flee();
@@ -30,8 +30,6 @@ private:
 
     //セレクターのルート
     Selector root_;
-    //敵の発見と逃走処理
-    Sequence fleeSequence_;
     //植物の発見とそこに向かう処理
     Sequence goToSequence_;
     //回復条件と食事処理
@@ -41,13 +39,5 @@ private:
 
     bool isMoveToPlant;
 
-    const int IdleTime = 900;
-    const int WalkingTime = 300;
-    const int EatTime = 900;
-
-    //行動を決定する時に目安の格率
-	const int EatRate = 15;
-	const int WanderRate = 5;
-	const int IdleRate = 80;
 };
 

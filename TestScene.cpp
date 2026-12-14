@@ -58,16 +58,16 @@ void TestScene::Update()
 	//	ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 		timer = 0;
 	}
-	if (Input::IsKeyDown(DIK_T))
-	{
-		bear = Instantiate<Bear>(this);
-		ObjectList::AddAnimal(bear);
-	}
-	if (Input::IsKeyDown(DIK_Y))
-	{
-		ObjectList::RemoveObject(bear);
-		bear->KillMe();
-	}
+	//if (Input::IsKeyDown(DIK_T))
+	//{
+	//	bear = Instantiate<Bear>(this);
+	//	ObjectList::AddAnimal(bear);
+	//}
+	//if (Input::IsKeyDown(DIK_Y))
+	//{
+	//	ObjectList::RemoveObject(bear);
+	//	bear->KillMe();
+	//}
 }
 
 //•`‰æ

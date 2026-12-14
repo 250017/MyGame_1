@@ -15,11 +15,8 @@ namespace
 }
 
 Animal::Animal(GameObject* parent, const std::string& name, ObjectType type,
-    float height, float startHp, float fleeTime, float halfViewAngle, 
-    float viewDistance, float attackDistance, float eatDistance)
-    : GameObject(parent, name, type)
-    , Height(height), StartHp(startHp), FleeTime(fleeTime), HalfViewAngle(halfViewAngle),
-    ViewDistance(viewDistance),AttackDistance(attackDistance), EatDistance(eatDistance)
+    AnimalSettings settings)
+    : GameObject(parent, name, type), Setting(settings)
 {
 
 }
@@ -65,11 +62,26 @@ void Animal::Initialize()
         {
             return Die();
         });
+    fleeSequence_.AddChild([this]()->NodeStatus
+        {
+            if (isFleeing_)
+            {
+                targetFood_ = nullptr;
+                return NodeStatus::Success;
+            }
+            return HasFoundEnemy(
+                Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
+        });
+    fleeSequence_.AddChild([this]()->NodeStatus
+        {
+            Animal::ResetActionState();
+            return Flee();
+        });
 }
 
 void Animal::Update()
 {
-    Animal::SnapToGround(Height);
+    Animal::SnapToGround(Setting.Height);
     //移動制限処理
     if (transform_.position_.x > MapWidth)
     {
@@ -110,15 +122,15 @@ void Animal::Release()
 {
 }
 
-//void Animal::OnCollision(GameObject* target)
-//{
-//    if (target->GetObjectName() == "Arrow")
-//    {
-//        // 当たった時の処理
-//        KillMe();
-//        target->KillMe();
-//    }
-//}
+void Animal::OnCollision(GameObject* target)
+{
+    if (target->GetObjectName() == "Arrow")
+    {
+        // 当たった時の処理
+        hp_ = hp_ - 50;
+        target->KillMe();
+    }
+}
 
 bool Animal::IsFindTarget(GameObject* target)
 {
@@ -144,7 +156,7 @@ bool Animal::IsFindTarget(GameObject* target)
             modifyDirection = modifyDirection + 360.0f;
         }
 
-        if (abs(modifyDirection) < HalfViewAngle)
+        if (abs(modifyDirection) < Setting.HalfViewAngle)
         {
             return true;
         }
@@ -169,7 +181,7 @@ bool Animal::IsTargetNearby(GameObject* target)
             (targetPos.x - transform_.position_.x) * (targetPos.x - transform_.position_.x) +
             (targetPos.z - transform_.position_.z) * (targetPos.z - transform_.position_.z);
 
-        if (distance < ViewDistance)
+        if (distance < Setting.ViewDistance * Setting.ViewDistance)
         {
             return true;
         }
@@ -372,23 +384,23 @@ GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList)
     }
 
     //プレイヤーとも判定する
-    if (Animal::IsFindTarget(player_) && object != nullptr)
-    {
-        XMFLOAT3 playerPos = player_->GetPosition(); //プレイヤーの座標
-        XMFLOAT3 animalPos = object->GetPosition(); //動物の座標
+    //if (Animal::IsFindTarget(player_) && object != nullptr)
+    //{
+    //    XMFLOAT3 playerPos = player_->GetPosition(); //プレイヤーの座標
+    //    XMFLOAT3 animalPos = object->GetPosition(); //動物の座標
 
-        float playerDistance = Animal::GetDistance(player_); //自分自身からプレイヤーへの距離
-        float animalDistance = Animal::GetDistance(object); //自分自身から一番近い動物への距離
+    //    float playerDistance = Animal::GetDistance(player_); //自分自身からプレイヤーへの距離
+    //    float animalDistance = Animal::GetDistance(object); //自分自身から一番近い動物への距離
 
-        if (playerDistance < animalDistance)
-        {
-            object = player_;//プレイヤーと動物の距離を比べて近いほうをオブジェクトに入れる
-        }
-    }
-    else if (Animal::IsFindTarget(player_))
-    {
-        object = player_;
-    }
+    //    if (playerDistance < animalDistance)
+    //    {
+    //        object = player_;//プレイヤーと動物の距離を比べて近いほうをオブジェクトに入れる
+    //    }
+    //}
+    //else if (Animal::IsFindTarget(player_))
+    //{
+    //    object = player_;
+    //}
 
     return object;
 }
@@ -397,6 +409,26 @@ NodeStatus Animal::Die()
 {
     isDead_ = true;
     return NodeStatus::Success;
+}
+
+NodeStatus Animal::Flee()
+{
+    if (!isFleeing_)
+    {
+        //最初の方向に逃げ続ける
+        Animal::DecideEscapeDirection(targetEnemy_);
+        isFleeing_ = true;
+        animationNum_ = 4;
+    }
+    Animal::DecideEscapeDirection(targetEnemy_);
+    fleeTimer_++;
+    Animal::Move(moveSpeed_ * Setting.FleeSpeedMultiplier);
+
+    if (fleeTimer_ > Setting.FleeTime)
+    {
+        isActionFinished_ = true;
+    }
+    return NodeStatus::Running;
 }
 
 NodeStatus Animal::IsDead()
@@ -411,7 +443,7 @@ NodeStatus Animal::IsDead()
 
 NodeStatus Animal::IsHealthBelowHalf()
 {
-    if (hp_ / StartHp <= 0.5)
+    if (hp_ / Setting.StartHp <= 0.5)
     {
         return NodeStatus::Success;
     }
@@ -447,7 +479,7 @@ NodeStatus Animal::IsTargetInEatRange(GameObject* targetFood)
     if (targetFood == nullptr) return NodeStatus::Failure;
     float distance = Animal::GetDistance(targetFood);
 
-    if (distance <= EatDistance)
+    if (distance <= Setting.EatDistance * Setting.EatDistance)
     {
         return NodeStatus::Success;
     }

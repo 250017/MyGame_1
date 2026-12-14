@@ -6,10 +6,32 @@
 #include "time.h"
 #include "Engine/Debug.h"
 
+//動物ごとの定数
+AnimalSettings Deer::GetSettings()
+{
+    AnimalSettings setting{};
+    setting.Height = 3.0f; //高さを設定する
+    setting.StartHp = 100.0f; //基準のHPを設定する
+    setting.FleeTime = 10.0f; //逃走時間を設定する
+    setting.IdleTime = 15.0f; //待機時間
+    setting.WalkingTime = 5.0f;
+    setting.EatTime = 15.0f;
+    setting.HalfViewAngle = 70.0f; //視野角の半分を設定する
+    setting.ViewDistance = 20.0f; //索敵距離の判定値を設定する
+    setting.AttackDistance = 15.0f; //攻撃距離の判定値を設定する
+    setting.EatDistance = 15.0f; //食事距離の判定値を設定する
+    setting.FleeSpeedMultiplier = 5.0f;
+
+    setting.EatRate = 15.0f;
+    setting.WanderRate = 5.0f;
+    setting.IdleRate = 80.0f;
+
+    return setting;
+}
 
 Deer::Deer(GameObject* pParent)
 	:Animal(pParent, "Deer", ObjectType::Animal, 
-        3.0f, 50.0f, 600.0f, 70, 400, 225, 225)
+        GetSettings())
 {}
 
 Deer::~Deer()
@@ -18,6 +40,9 @@ Deer::~Deer()
 void Deer::Initialize()
 {
     Animal::Initialize();
+
+    AnimalSettings setting{};
+    
 
     transform_.position_ = XMFLOAT3{
         static_cast<float>(rand() % 50 - 25),
@@ -30,7 +55,7 @@ void Deer::Initialize()
 	Model::SetAnimSpeed(hModel_, 0.5f);
 	Model::SetAnimNum(hModel_, 5);
 
-    hp_ = StartHp;
+    hp_ = Setting.StartHp;
 
     moveSpeed_ = 0.1;
 
@@ -64,7 +89,7 @@ void Deer::Initialize()
     actionRoll_ = 0;
 
     Collider* collider = new SphereCollider(
-        { 0.0f, Height, 0.0f },
+        { 0.0f, Setting.Height, 0.0f },
         2.0f);
     AddCollider(collider);
 
@@ -76,21 +101,6 @@ void Deer::Initialize()
     deathSequence_.AddChild([this]()->NodeStatus
         {
             return Die();
-        });
-    fleeSequence_.AddChild([this]()->NodeStatus
-        {
-            if (isFleeing_)
-            {
-                targetFood_ = nullptr;
-                return NodeStatus::Success;
-            }
-            return HasFoundEnemy(
-                Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
-        });
-    fleeSequence_.AddChild([this]()->NodeStatus
-        {
-            Animal::ResetActionState();
-            return Flee();
         });
     eatSequence_.AddChild([this]()->NodeStatus
         {
@@ -118,18 +128,18 @@ void Deer::Initialize()
         });
     root_.AddChild([this]()->NodeStatus
         {
-			if (actionRoll_ >= EatRate) return NodeStatus::Failure;
+			if (actionRoll_ >= Setting.EatRate) return NodeStatus::Failure;
             return eatSequence_.UpdateNode();
         });
 	root_.AddChild([this]()->NodeStatus
 		{
-			if (actionRoll_ >= EatRate) return NodeStatus::Failure;
+			if (actionRoll_ >= Setting.EatRate) return NodeStatus::Failure;
 			return goToSequence_.UpdateNode();
 		});
     root_.AddChild([this]()->NodeStatus
         {
 			//乱数がEatなのに、食べる対象がない場合は失敗にする
-			if (actionRoll_ >= EatRate + IdleRate || actionRoll_ < EatRate) 
+			if (actionRoll_ >= Setting.EatRate + Setting.IdleRate || actionRoll_ < Setting.EatRate) 
                 return NodeStatus::Failure;
             return Idle();
         });
@@ -144,6 +154,7 @@ void Deer::Update()
     timer_++;
     if (isActionFinished_)
     {
+        Animal::ResetActionState();
         actionRoll_ = rand() % 100;
 		isActionFinished_ = false;
     }
@@ -169,15 +180,6 @@ void Deer::Draw()
 void Deer::Release()
 {}
 
-void Deer::OnCollision(GameObject * target)
-{
-    if (target->GetObjectName() == "Arrow")
-    {
-        // 当たった時の処理
-        hp_ = hp_ - 50;
-        target->KillMe();
-    }
-}
 
 NodeStatus Deer::Flee()
 {
@@ -192,10 +194,8 @@ NodeStatus Deer::Flee()
     fleeTimer_++;
     Animal::Move(moveSpeed_ * 4);
 
-    if (fleeTimer_ > FleeTime)
+    if (fleeTimer_ > Setting.FleeTime)
     {
-        isFleeing_ = false;
-        fleeTimer_ = 0;
         isActionFinished_ = true;
     }
     return NodeStatus::Running;
@@ -223,7 +223,7 @@ NodeStatus Deer::Eat()
         animationNum_ = 3;
     }
     eatTimer_++;
-    if (eatTimer_ > EatTime || targetFood_ == nullptr)
+    if (eatTimer_ > Setting.EatTime * 60 || targetFood_ == nullptr)
     {
         isEating_ = false;
         eatTimer_ = 0;
@@ -244,7 +244,7 @@ NodeStatus Deer::Idle()
     }
     else if (Model::IsFinishAnimation(hModel_)) animationNum_ = rand() % 3 + 6;
     idleTimer_++;
-    if (idleTimer_ > IdleTime)
+    if (idleTimer_ > Setting.IdleTime * 60)
     {
 		isActionFinished_ = true;
     }
@@ -266,7 +266,7 @@ NodeStatus Deer::Wander()
     }
     walkingTimer_++;
     Animal::Move(moveSpeed_);
-    if (walkingTimer_ > WalkingTime)
+    if (walkingTimer_ > Setting.WalkingTime * 60)
     {
         isWalking_ = false;
         walkingTimer_ = 0;

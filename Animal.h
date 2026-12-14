@@ -9,21 +9,36 @@
 
 struct AnimalSettings
 {
+    float Height; //高さ
+    float StartHp; //基準のHP
+    float FleeTime; //逃げる時間
+    float IdleTime; //待機時間
+    float WalkingTime; //歩き回る時間
+    float EatTime; //食べ終わるまでにかかる時間
+    float HalfViewAngle; //視野角の半分
+    float ViewDistance; //見える距離
+    float AttackDistance; //攻撃できる距離
+    float EatDistance; //食べられる距離
+    float FleeSpeedMultiplier; //逃げるときのスピード通常の何倍か
 
+    //行動選択の時の目安確率
+    float EatRate;
+    float WanderRate;
+    float IdleRate;
 };
 
 class Animal : public GameObject
 {
 public:
-    Animal(GameObject* parent, const std::string& name, ObjectType type, 
-        float height, float startHp, float fleeTime, float halfViewAngle,
-        float viewDistance, float attackDistance, float eatDistance);
+    Animal(GameObject* parent, const std::string& name, ObjectType type,
+        AnimalSettings settings);
     ~Animal();
 
     void Initialize() override;
     void Update() override;
     void Draw() override;
     void Release() override;
+    void OnCollision(GameObject* target);
 
     bool IsFindTarget(GameObject* target);
     bool IsTargetNearby(GameObject* target);
@@ -46,6 +61,7 @@ protected:
 
     //ビヘイビアツリー関連
     NodeStatus Die();
+    NodeStatus Flee();
 
     NodeStatus IsDead();
     NodeStatus IsHealthBelowHalf();
@@ -56,13 +72,6 @@ protected:
     //各オブジェクトで初期化する変数・定数
     int hModel_;
 
-    const float Height; //高さ
-    const float StartHp; //基準のHP
-    const float FleeTime; //逃げる時間
-    const float HalfViewAngle; //視野角の半分
-    const float ViewDistance; //見える距離
-    const float AttackDistance; //攻撃できる距離
-    const float EatDistance; //食べられる距離
 
     float hp_; //現在のHP
     
@@ -94,11 +103,15 @@ protected:
    
     int actionRoll_; //行動決定乱数
 
+
+
     //Animalで初期化する変数・定数
     const int MapWidth = 75;
     const int MapDepth = 75;
     const XMVECTOR Front = { 0, 0, 1, 0 };//前ベクトル
     const float StartY = 10.0f;
+
+    const AnimalSettings Setting;
 
     float timer_;
 
@@ -115,4 +128,5 @@ protected:
 
     //ビヘイビアツリー関連
     Sequence deathSequence_;
+    Sequence fleeSequence_;
 };
