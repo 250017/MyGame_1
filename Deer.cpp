@@ -9,7 +9,7 @@
 
 Deer::Deer(GameObject* pParent)
 	:Animal(pParent, "Deer", ObjectType::Animal, 
-        3.0f, 50.0f, 120.0f, 70, 400, 25, 25)
+        3.0f, 50.0f, 600.0f, 70, 400, 225, 225)
 {}
 
 Deer::~Deer()
@@ -35,7 +35,7 @@ void Deer::Initialize()
     moveSpeed_ = 0.1;
 
    
-    fleeTimer_ = FleeTime;
+    fleeTimer_ = 0;
 
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
@@ -44,31 +44,53 @@ void Deer::Initialize()
     oldAnimationNum_ = 0;
     animationStartFrame_ = 0;
 
+    //行動タイマー
     idleTimer_ = 0;
     eatTimer_ = 0;
     walkingTimer_ = 0;
 
+    isMoveToPlant = false;
+
+
+    //行動中か
     isWiting_ = false;
     isWalking_ = false;
 
-	isActionFinished_ = false;
+	isActionFinished_ = true;
 
     meat = nullptr;
 
-    isMoveToPlant = false;
 
     actionRoll_ = 0;
 
     Collider* collider = new SphereCollider(
         { 0.0f, Height, 0.0f },
-        1.0f);
+        2.0f);
+    AddCollider(collider);
 
     //ビヘイビアツリーへの登録
-    eatSequence_.AddChild([this]()->NodeStatus
+    deathSequence_.AddChild([this]()->NodeStatus
         {
-            if (isEating_) return NodeStatus::Success;
-            if (isMoveToPlant) return IsTargetInEatRange(targetFood_);
-            return NodeStatus::Failure;
+            return IsDead();
+        });
+    deathSequence_.AddChild([this]()->NodeStatus
+        {
+            return Die();
+        });
+    fleeSequence_.AddChild([this]()->NodeStatus
+        {
+            if (isFleeing_)
+            {
+                targetFood_ = nullptr;
+                return NodeStatus::Success;
+            }
+            return HasFoundEnemy(
+                Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
+        });
+    fleeSequence_.AddChild([this]()->NodeStatus
+        {
+            Animal::ResetActionState();
+            return Flee();
         });
     eatSequence_.AddChild([this]()->NodeStatus
         {
@@ -84,20 +106,16 @@ void Deer::Initialize()
 		{
 			return MoveToPlant();
 		});
-    idleSequence_.AddChild([this]()->NodeStatus
-        {
-            if (isWalking_) return NodeStatus::Failure;
-            else if (isWiting_) return NodeStatus::Success;
-            else if (actionRoll_ <= IdleRate) return NodeStatus::Success;
-            return NodeStatus::Failure;
-        });
-    idleSequence_.AddChild([this]()->NodeStatus
-        {
-            return Idle();
-        });
-
 
     //ルートへの登録
+    root_.AddChild([this]()->NodeStatus
+        {
+            return deathSequence_.UpdateNode();
+        });
+    root_.AddChild([this]()->NodeStatus
+        {
+            return fleeSequence_.UpdateNode();
+        });
     root_.AddChild([this]()->NodeStatus
         {
 			if (actionRoll_ >= EatRate) return NodeStatus::Failure;
@@ -113,7 +131,7 @@ void Deer::Initialize()
 			//乱数がEatなのに、食べる対象がない場合は失敗にする
 			if (actionRoll_ >= EatRate + IdleRate || actionRoll_ < EatRate) 
                 return NodeStatus::Failure;
-            return idleSequence_.UpdateNode();
+            return Idle();
         });
     root_.AddChild([this]()->NodeStatus
         {
@@ -145,22 +163,48 @@ void Deer::Draw()
     }
 	Model::SetTransform(hModel_, transform_);
 	Model::Draw(hModel_, Model::GetAnimName(hModel_, animationNum_));
+    CollisionDraw();
 }
 
 void Deer::Release()
 {}
 
-void Deer::OnCollision(GameObject * pTarget)
-{}
+void Deer::OnCollision(GameObject * target)
+{
+    if (target->GetObjectName() == "Arrow")
+    {
+        // 当たった時の処理
+        hp_ = hp_ - 50;
+        target->KillMe();
+    }
+}
 
 NodeStatus Deer::Die()
 {
-	return NodeStatus();
+    isDead_ = true;
+    return NodeStatus::Success;
 }
 
 NodeStatus Deer::Flee()
 {
-	return NodeStatus();
+    if (!isFleeing_)
+    {
+        //最初の方向に逃げ続ける
+        Animal::DecideEscapeDirection(targetEnemy_);
+        isFleeing_ = true;
+        animationNum_ = 4;
+    }
+    Animal::DecideEscapeDirection(targetEnemy_);
+    fleeTimer_++;
+    Animal::Move(moveSpeed_ * 4);
+
+    if (fleeTimer_ > FleeTime)
+    {
+        isFleeing_ = false;
+        fleeTimer_ = 0;
+        isActionFinished_ = true;
+    }
+    return NodeStatus::Running;
 }
 
 NodeStatus Deer::MoveToPlant()
@@ -170,7 +214,6 @@ NodeStatus Deer::MoveToPlant()
 		isMoveToPlant = true;
         Animal::DecideDirection(targetFood_);
         animationNum_ = 12;
-
 	}
     Animal::Move(moveSpeed_ * 2);
     Debug::Log("gotoPlant", true);
@@ -209,8 +252,6 @@ NodeStatus Deer::Idle()
     idleTimer_++;
     if (idleTimer_ > IdleTime)
     {
-        isWiting_ = false;
-        idleTimer_ = 0;
 		isActionFinished_ = true;
     }
     return NodeStatus::Running;
@@ -243,17 +284,33 @@ NodeStatus Deer::Wander()
 
 NodeStatus Deer::IsDead()
 {
-	return NodeStatus();
+    if (hp_ <= 0)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
 }
 
 NodeStatus Deer::IsHealthBelowHalf()
 {
-	return NodeStatus();
+    if (hp_ / StartHp <= 0.5)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
 }
 
-NodeStatus Deer::HasFoundEnemy(GameObject* targetEnmey)
+NodeStatus Deer::HasFoundEnemy(GameObject* targetEnemy)
 {
-	return NodeStatus();
+    targetEnemy_ = targetEnemy;
+    if (targetEnemy_ != nullptr)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
 }
 
 NodeStatus Deer::HasFoundFood(GameObject* targetFood)

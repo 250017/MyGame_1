@@ -22,6 +22,7 @@ void Grass::Initialize()
         5,
         static_cast<float>(rand() % 100 - 50)
     };
+	transform_.scale_ = XMFLOAT3{ 3.0f, 3.0f, 3.0f };
 	Collider* collider = new SphereCollider({ 0.0f, GrassHeight_, 0.0f }, 1.0f);
 	AddCollider(collider);//コライダーに追加
 }

@@ -11,7 +11,7 @@ public:
     void Update() override;
     void Draw() override;
     void Release() override;
-    void OnCollision(GameObject* pTarget) override;
+    void OnCollision(GameObject* target) override;
 
     NodeStatus Die();
     NodeStatus Flee();
@@ -22,7 +22,7 @@ public:
 
     NodeStatus IsDead();
     NodeStatus IsHealthBelowHalf();
-    NodeStatus HasFoundEnemy(GameObject* targetEnmey);
+    NodeStatus HasFoundEnemy(GameObject* targetEnemy);
     NodeStatus HasFoundFood(GameObject* targetFood);
     NodeStatus IsTargetInEatRange(GameObject* targetFood);
 
@@ -44,8 +44,6 @@ private:
     Sequence goToSequence_;
     //回復条件と食事処理
     Sequence eatSequence_;
-    //待機処理
-    Sequence idleSequence_;
 
 
     //見つけたターゲット
@@ -56,13 +54,13 @@ private:
 
     bool isMoveToPlant;
 
-    const int IdleTime = 600;
+    const int IdleTime = 900;
     const int WalkingTime = 300;
-    const int EatTime = 600;
+    const int EatTime = 900;
 
     //行動を決定する時に目安の格率
 	const int EatRate = 15;
-	const int WanderRate = 20;
-	const int IdleRate = 65;
+	const int WanderRate = 5;
+	const int IdleRate = 80;
 };
 

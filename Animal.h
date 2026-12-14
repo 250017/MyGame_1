@@ -34,6 +34,8 @@ protected:
     void Move(float moveSpeed);
     void SnapToGround(float height);
 
+    void ResetActionState();
+
     float GetDistance(GameObject* target); //自分自身から対象までの距離の2条を取得する関数
 
     //受け取ったリストを調査して視界に入っている一番距離が近いオブジェクトのポインタを返す
@@ -56,21 +58,22 @@ protected:
 
     float fleeTimer_; //逃げている時間
 
+    bool isWiting_; //待機中か
+    bool isWalking_; //徘徊中か
     bool isEating_;
+    bool isFleeing_; //逃げているかどうか
+    bool isActionFinished_; //行動が終了したか
+    bool isMoving_;
 
-
-    int animationNum_; //再生するアニメーション
-    int oldAnimationNum_;
-	int animationStartFrame_; //アニメーションのフレーム数
 
     float eatTimer_;
     int idleTimer_;
     int walkingTimer_;
 
-    bool isWiting_; //待機中か
-    bool isWalking_; //徘徊中か
+    int animationNum_; //再生するアニメーション
+    int oldAnimationNum_;
+	int animationStartFrame_; //アニメーションのフレーム数
 
-	bool isActionFinished_; //行動が終了したか
    
     int actionRoll_; //行動決定乱数
 
@@ -89,11 +92,9 @@ protected:
 
     bool hasDecidedDirection_; //進む方向が決まっているか
 
-    bool isFleeing_; //逃げているかどうか
     
 
     bool hasArrivedAtTarget_;
-    bool isMoving_;
 
     Meat* meat_;
 };
