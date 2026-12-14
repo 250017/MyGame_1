@@ -7,6 +7,10 @@
 #include "Meat.h"
 #include "BehaviorTree.h"
 
+struct AnimalSettings
+{
+
+};
 
 class Animal : public GameObject
 {
@@ -23,7 +27,6 @@ public:
 
     bool IsFindTarget(GameObject* target);
     bool IsTargetNearby(GameObject* target);
-    bool IsDead();
     void AllowDeletion();//消せるようにする
 
 protected:
@@ -40,6 +43,15 @@ protected:
 
     //受け取ったリストを調査して視界に入っている一番距離が近いオブジェクトのポインタを返す
     GameObject* FindNearestVisibleTarget(std::vector<GameObject*> objectList);
+
+    //ビヘイビアツリー関連
+    NodeStatus Die();
+
+    NodeStatus IsDead();
+    NodeStatus IsHealthBelowHalf();
+    NodeStatus HasFoundEnemy(GameObject* targetEnemy);
+    NodeStatus HasFoundFood(GameObject* targetFood);
+    NodeStatus IsTargetInEatRange(GameObject* targetFood);
 protected:
     //各オブジェクトで初期化する変数・定数
     int hModel_;
@@ -63,6 +75,11 @@ protected:
     bool isEating_;
     bool isFleeing_; //逃げているかどうか
     bool isActionFinished_; //行動が終了したか
+
+    //見つけたターゲット
+    GameObject* targetEnemy_;
+    GameObject* targetFood_;
+
     bool isMoving_;
 
 
@@ -92,9 +109,10 @@ protected:
 
     bool hasDecidedDirection_; //進む方向が決まっているか
 
-    
-
     bool hasArrivedAtTarget_;
 
     Meat* meat_;
+
+    //ビヘイビアツリー関連
+    Sequence deathSequence_;
 };

@@ -179,12 +179,6 @@ void Deer::OnCollision(GameObject * target)
     }
 }
 
-NodeStatus Deer::Die()
-{
-    isDead_ = true;
-    return NodeStatus::Success;
-}
-
 NodeStatus Deer::Flee()
 {
     if (!isFleeing_)
@@ -282,58 +276,3 @@ NodeStatus Deer::Wander()
     return NodeStatus::Running;
 }
 
-NodeStatus Deer::IsDead()
-{
-    if (hp_ <= 0)
-    {
-        return NodeStatus::Success;
-    }
-
-    return NodeStatus::Failure;
-}
-
-NodeStatus Deer::IsHealthBelowHalf()
-{
-    if (hp_ / StartHp <= 0.5)
-    {
-        return NodeStatus::Success;
-    }
-
-    return NodeStatus::Failure;
-}
-
-NodeStatus Deer::HasFoundEnemy(GameObject* targetEnemy)
-{
-    targetEnemy_ = targetEnemy;
-    if (targetEnemy_ != nullptr)
-    {
-        return NodeStatus::Success;
-    }
-
-    return NodeStatus::Failure;
-}
-
-NodeStatus Deer::HasFoundFood(GameObject* targetFood)
-{
-    targetFood_ = targetFood;
-
-    if (targetFood_ != nullptr)
-    {
-        return NodeStatus::Success;
-    }
-
-    return NodeStatus::Failure;
-}
-
-NodeStatus Deer::IsTargetInEatRange(GameObject* targetFood)
-{
-    if (targetFood == nullptr) return NodeStatus::Failure;
-    float distance = Animal::GetDistance(targetFood);
-
-    if (distance <= EatDistance)
-    {
-        return NodeStatus::Success;
-    }
-
-    return NodeStatus::Failure;
-}

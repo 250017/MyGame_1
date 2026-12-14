@@ -56,6 +56,15 @@ void Animal::Initialize()
     eatTimer_ = 0;
 
     meat_ = nullptr;
+
+    deathSequence_.AddChild([this]()->NodeStatus
+        {
+            return IsDead();
+        });
+    deathSequence_.AddChild([this]()->NodeStatus
+        {
+            return Die();
+        });
 }
 
 void Animal::Update()
@@ -173,16 +182,6 @@ bool Animal::IsTargetNearby(GameObject* target)
     {
         return false;
     }
-}
-
-bool Animal::IsDead()
-{
-    if (isDead_)
-    {
-        return true;
-    }
-
-    return false;
 }
 
 void Animal::AllowDeletion()
@@ -392,4 +391,66 @@ GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList)
     }
 
     return object;
+}
+
+NodeStatus Animal::Die()
+{
+    isDead_ = true;
+    return NodeStatus::Success;
+}
+
+NodeStatus Animal::IsDead()
+{
+    if (hp_ <= 0)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
+}
+
+NodeStatus Animal::IsHealthBelowHalf()
+{
+    if (hp_ / StartHp <= 0.5)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
+}
+
+NodeStatus Animal::HasFoundEnemy(GameObject* targetEnemy)
+{
+    targetEnemy_ = targetEnemy;
+    if (targetEnemy_ != nullptr)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
+}
+
+NodeStatus Animal::HasFoundFood(GameObject* targetFood)
+{
+    targetFood_ = targetFood;
+
+    if (targetFood_ != nullptr)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
+}
+
+NodeStatus Animal::IsTargetInEatRange(GameObject* targetFood)
+{
+    if (targetFood == nullptr) return NodeStatus::Failure;
+    float distance = Animal::GetDistance(targetFood);
+
+    if (distance <= EatDistance)
+    {
+        return NodeStatus::Success;
+    }
+
+    return NodeStatus::Failure;
 }
