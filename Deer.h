@@ -14,7 +14,7 @@ public:
     AnimalSettings GetSettings();
 
     //行動
-    NodeStatus Flee();
+    NodeStatus Attack();
     NodeStatus MoveToPlant();
     NodeStatus Eat();
     NodeStatus Idle();
@@ -30,14 +30,18 @@ private:
 
     //セレクターのルート
     Selector root_;
+    //攻撃処理
+    Sequence attackSequence_;
+    //敵を追う処理
+    Sequence chaseEnemySequence_;
     //植物の発見とそこに向かう処理
-    Sequence goToSequence_;
+    Sequence chasePlantSequence_;
     //回復条件と食事処理
     Sequence eatSequence_;
 
     Meat* meat;
 
     bool isMoveToPlant;
-
+    bool isMoveToEnemy;
 };
 

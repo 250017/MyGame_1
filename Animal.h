@@ -15,6 +15,7 @@ struct AnimalSettings
     float IdleTime; //待機時間
     float WalkingTime; //歩き回る時間
     float EatTime; //食べ終わるまでにかかる時間
+    float AttackTime; //攻撃時間
     float HalfViewAngle; //視野角の半分
     float ViewDistance; //見える距離
     float AttackDistance; //攻撃できる距離
@@ -45,28 +46,37 @@ public:
     void AllowDeletion();//消せるようにする
 
 protected:
-    void MoveToTarget(GameObject* target, float moveSpeed); //対象まで移動する関数
     void DecideDirection(GameObject* target); //目的のオブジェクトへの方向を決定
     void DecideEscapeDirection(GameObject* target);
     void DecideRandomDirection(); //ランダムに方向を設定
     void Move(float moveSpeed);
     void SnapToGround(float height);
 
+    //自分自身から対象までの距離の2条を取得する関数
+    float GetDistance(GameObject* target); 
+
     void ResetActionState();
 
-    float GetDistance(GameObject* target); //自分自身から対象までの距離の2条を取得する関数
 
     //受け取ったリストを調査して視界に入っている一番距離が近いオブジェクトのポインタを返す
     GameObject* FindNearestVisibleTarget(std::vector<GameObject*> objectList);
 
+    //受け取ったリストの一番距離が近いオブジェクトのポインタを返す
+    //敵から攻撃を受けた時に使う
+    GameObject* NearestTarget(std::vector<GameObject*> objectList);
+
     //ビヘイビアツリー関連
     NodeStatus Die();
     NodeStatus Flee();
+    NodeStatus MoveToTarget(GameObject* target); //対象まで移動する関数
 
     NodeStatus IsDead();
+    NodeStatus CanAttackEnemy();
+    NodeStatus CanChaseEnemy();
     NodeStatus IsHealthBelowHalf();
     NodeStatus HasFoundEnemy(GameObject* targetEnemy);
     NodeStatus HasFoundFood(GameObject* targetFood);
+    NodeStatus IsTargetInAttackRange(GameObject* targetEnemy);
     NodeStatus IsTargetInEatRange(GameObject* targetFood);
 protected:
     //各オブジェクトで初期化する変数・定数
@@ -79,6 +89,7 @@ protected:
 
     float fleeTimer_; //逃げている時間
 
+    bool isAttack_; //攻撃中か
     bool isWiting_; //待機中か
     bool isWalking_; //徘徊中か
     bool isEating_;
@@ -91,7 +102,11 @@ protected:
 
     bool isMoving_;
 
+    bool hasPendingHitFromPlayer_;
+    bool hasPendingHitFromAnimal_;
 
+
+    float attackTimer_;
     float eatTimer_;
     int idleTimer_;
     int walkingTimer_;
