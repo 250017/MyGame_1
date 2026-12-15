@@ -18,8 +18,9 @@ AnimalSettings Deer::GetSettings()
     setting.EatTime = 15.0f;
     setting.HalfViewAngle = 70.0f; //視野角の半分を設定する
     setting.ViewDistance = 20.0f; //索敵距離の判定値を設定する
-    setting.AttackDistance = 15.0f; //攻撃距離の判定値を設定する
+    setting.AttackDistance = 20.0f; //攻撃距離の判定値を設定する
     setting.EatDistance = 15.0f; //食事距離の判定値を設定する
+    setting.ChaceEnemySpeedMultiplier = 5.0f;
     setting.FleeSpeedMultiplier = 5.0f;
 
     setting.EatRate = 65.0f;
@@ -86,6 +87,9 @@ void Deer::Initialize()
 
     meat = nullptr;
 
+    //攻撃を受けたか
+    hasPendingHitFromAnimal_ = false;
+    hasPendingHitFromPlayer_ = false;
 
     actionRoll_ = 0;
 
@@ -95,19 +99,10 @@ void Deer::Initialize()
     AddCollider(collider);
 
     //ビヘイビアツリーへの登録
-    attackSequence_.AddChild([this]()->NodeStatus
-        {
-            return Animal::CanAttackEnemy();
-        });
-    attackSequence_.AddChild([this]()->NodeStatus
-        {
-            return Attack();
-        });
     chaseEnemySequence_.AddChild([this]()->NodeStatus
         {
             if (isMoveToEnemy) return NodeStatus::Success;
-            return HasFoundEnemy(
-                Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
+            return CanChaseEnemy();
         });
     chaseEnemySequence_.AddChild([this]()->NodeStatus
         {
@@ -143,7 +138,7 @@ void Deer::Initialize()
         });
     root_.AddChild([this]()->NodeStatus
         {
-            return attackSequence_.UpdateNode();
+            return Animal::attackSequence_.UpdateNode();
         });
     root_.AddChild([this]()->NodeStatus
         {
@@ -204,37 +199,15 @@ void Deer::Draw()
 void Deer::Release()
 {}
 
-
-NodeStatus Deer::Attack()
-{
-    if (attackTimer_ == 0)
-    {
-        isAttack_ = true;
-        isMoveToEnemy = false;
-        animationNum_ = 2;
-    }
-    attackTimer_++;
-    if (attackTimer_ > Setting.AttackTime * 60 || targetEnemy_ == nullptr)
-    {
-        isAttack_ = false;
-        attackTimer_ = 0;
-        ObjectList::RemoveObject(targetEnemy_);
-        isActionFinished_ = true;
-        if (targetEnemy_ != nullptr) targetEnemy_->KillMe();
-        return NodeStatus::Success;
-    }
-    return NodeStatus::Running;
-}
-
 NodeStatus Deer::MoveToPlant()
 {
 	if (!isMoveToPlant)
 	{
 		isMoveToPlant = true;
-        Animal::DecideDirection(targetFood_);
         animationNum_ = 12;
 	}
-    Animal::Move(moveSpeed_ * 2);
+    Animal::DecideDirection(targetFood_);
+    Animal::Move(moveSpeed_ * 3);
     return NodeStatus::Running;
 }
 
@@ -300,3 +273,33 @@ NodeStatus Deer::Wander()
     return NodeStatus::Running;
 }
 
+NodeStatus Deer::CanAttackEnemy()
+{
+    if (Deer::CanChaseEnemy() == NodeStatus::Failure)
+        return NodeStatus::Failure;
+    if (IsTargetInAttackRange(targetEnemy_) == NodeStatus::Failure)
+        return NodeStatus::Failure;
+
+    return NodeStatus::Success;
+}
+
+NodeStatus Deer::CanChaseEnemy()
+{
+    if (hp_ / Setting.StartHp < 0.5 ||
+        (!hasPendingHitFromPlayer_ && !hasPendingHitFromAnimal_))
+        return NodeStatus::Failure;
+    if (hasPendingHitFromPlayer_) targetEnemy_ = player_;
+    else if (hasPendingHitFromAnimal_)
+        targetEnemy_ = Animal::NearestTarget(ObjectList::GetAnimals());
+    if (targetEnemy_ == nullptr) return NodeStatus::Failure;
+    return NodeStatus::Success;
+}
+
+NodeStatus Deer::CanFlee()
+{
+    if (Animal::IsHealthBelowHalf() == NodeStatus::Failure)
+        return NodeStatus::Failure;
+    if (!Animal::IsFindTarget(targetEnemy_))
+        return NodeStatus::Failure;
+    return NodeStatus::Success;
+}

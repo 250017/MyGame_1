@@ -6,6 +6,7 @@
 #include <time.h>
 #include <math.h>
 #include "ObjectList.h"
+#include "Engine/Input.h"
 
 using namespace std;
 
@@ -69,13 +70,20 @@ void Animal::Initialize()
                 targetFood_ = nullptr;
                 return NodeStatus::Success;
             }
-            return HasFoundEnemy(
-                Animal::FindNearestVisibleTarget(ObjectList::GetAnimals()));
+            return (CanFlee());
         });
     fleeSequence_.AddChild([this]()->NodeStatus
         {
             Animal::ResetActionState();
             return Flee();
+        });
+    attackSequence_.AddChild([this]()->NodeStatus
+        {
+            return CanAttackEnemy();
+        });
+    attackSequence_.AddChild([this]()->NodeStatus
+        {
+            return Attack();
         });
 }
 
@@ -127,7 +135,8 @@ void Animal::OnCollision(GameObject* target)
     if (target->GetObjectName() == "Arrow")
     {
         // 当たった時の処理
-        hp_ = hp_ - 50;
+        hasPendingHitFromPlayer_ = true;
+        hp_ = hp_ - 30;
         target->KillMe();
     }
 }
@@ -341,7 +350,7 @@ GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList)
     }
 
     //プレイヤーとも判定する
-    if (Animal::IsFindTarget(player_) && object != nullptr)
+    if (Animal::IsFindTarget(player_) && object != nullptr && Input::IsKey(DIK_P))
     {
         XMFLOAT3 playerPos = player_->GetPosition(); //プレイヤーの座標
         XMFLOAT3 animalPos = object->GetPosition(); //動物の座標
@@ -354,6 +363,7 @@ GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList)
             object = player_;//プレイヤーと動物の距離を比べて近いほうをオブジェクトに入れる
         }
     }
+    //プレイヤーしかいなかった時はプレイヤーを入れる
     else if (Animal::IsFindTarget(player_))
     {
         object = player_;
@@ -384,8 +394,13 @@ GameObject* Animal::NearestTarget(std::vector<GameObject*> objectList)
 
 NodeStatus Animal::Die()
 {
-    isDead_ = true;
-    return NodeStatus::Success;
+    animationNum_ = 2;
+    if (Model::IsFinishAnimation(hModel_))
+    {
+        isDead_ = true;
+        return NodeStatus::Success;
+    }
+    return NodeStatus::Running;
 }
 
 NodeStatus Animal::Flee()
@@ -408,11 +423,35 @@ NodeStatus Animal::Flee()
     return NodeStatus::Running;
 }
 
+NodeStatus Animal::Attack()
+{
+    if (attackTimer_ == 0)
+    {
+        isAttack_ = true;
+        isMoveToEnemy = false;
+        animationNum_ = 0;
+    }
+    attackTimer_++;
+    Animal::DecideDirection(targetEnemy_);
+    if (attackTimer_ > Setting.AttackTime || targetEnemy_ == nullptr)
+    {
+        isAttack_ = false;
+        attackTimer_ = 0;
+        //ObjectList::RemoveObject(targetEnemy_);
+        isActionFinished_ = true;
+        //if (targetEnemy_ != nullptr) targetEnemy_->KillMe();
+        return NodeStatus::Success;
+    }
+    return NodeStatus::Running;
+}
+
+
 NodeStatus Animal::MoveToTarget(GameObject* target)
 {
+    animationNum_ = 4;
     Animal::DecideDirection(target);
 
-    Animal::Move(moveSpeed_ * 2);
+    Animal::Move(moveSpeed_ * Setting.ChaceEnemySpeedMultiplier);
     return NodeStatus::Running;
 }
 
@@ -428,27 +467,20 @@ NodeStatus Animal::IsDead()
 
 NodeStatus Animal::CanAttackEnemy()
 {
-    if (Animal::CanChaseEnemy() == NodeStatus::Failure)
-        return NodeStatus::Failure;
-    if (!IsTargetInAttackRange(player_) && !IsTargetInAttackRange(targetEnemy_))
-        return NodeStatus::Failure;
-
-    return NodeStatus::Success;
+    return NodeStatus();
 }
 
 NodeStatus Animal::CanChaseEnemy()
 {
-    if (hp_ / Setting.StartHp < 0.5 ||
-        (!hasPendingHitFromPlayer_ && !hasPendingHitFromAnimal_))
-        return NodeStatus::Failure;
-    if (hasPendingHitFromPlayer_) Animal::DecideDirection(player_);
-    if (hasPendingHitFromAnimal_)
-    {
-        targetEnemy_ = Animal::NearestTarget(ObjectList::GetAnimals());
-        Animal::DecideDirection(targetEnemy_);
-    }
-    return NodeStatus::Success;
+    return NodeStatus();
 }
+
+NodeStatus Animal::CanFlee()
+{
+    return NodeStatus();
+}
+
+
 
 NodeStatus Animal::IsHealthBelowHalf()
 {

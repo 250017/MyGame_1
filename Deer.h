@@ -20,6 +20,11 @@ public:
     NodeStatus Idle();
     NodeStatus Wander();
 
+    //条件
+    NodeStatus CanAttackEnemy() override;
+    NodeStatus CanChaseEnemy() override;
+    NodeStatus CanFlee() override;
+
 private:
     XMFLOAT3 distinationPos_;
 
@@ -41,7 +46,6 @@ private:
 
     Meat* meat;
 
-    bool isMoveToPlant;
-    bool isMoveToEnemy;
+   
 };
 

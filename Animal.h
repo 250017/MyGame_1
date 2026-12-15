@@ -20,6 +20,7 @@ struct AnimalSettings
     float ViewDistance; //見える距離
     float AttackDistance; //攻撃できる距離
     float EatDistance; //食べられる距離
+    float ChaceEnemySpeedMultiplier; //敵を追いかけるときのスピード
     float FleeSpeedMultiplier; //逃げるときのスピード通常の何倍か
 
     //行動選択の時の目安確率
@@ -68,11 +69,15 @@ protected:
     //ビヘイビアツリー関連
     NodeStatus Die();
     NodeStatus Flee();
+    NodeStatus Attack();
     NodeStatus MoveToTarget(GameObject* target); //対象まで移動する関数
 
     NodeStatus IsDead();
-    NodeStatus CanAttackEnemy();
-    NodeStatus CanChaseEnemy();
+    //行動条件
+    virtual NodeStatus CanAttackEnemy() = 0;
+    virtual NodeStatus CanChaseEnemy() = 0;
+    virtual NodeStatus CanFlee() = 0;
+
     NodeStatus IsHealthBelowHalf();
     NodeStatus HasFoundEnemy(GameObject* targetEnemy);
     NodeStatus HasFoundFood(GameObject* targetFood);
@@ -95,6 +100,9 @@ protected:
     bool isEating_;
     bool isFleeing_; //逃げているかどうか
     bool isActionFinished_; //行動が終了したか
+
+    bool isMoveToPlant;
+    bool isMoveToEnemy;
 
     //見つけたターゲット
     GameObject* targetEnemy_;
@@ -144,4 +152,5 @@ protected:
     //ビヘイビアツリー関連
     Sequence deathSequence_;
     Sequence fleeSequence_;
+    Sequence attackSequence_;
 };
