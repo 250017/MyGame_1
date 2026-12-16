@@ -125,9 +125,15 @@ namespace Model
 			return;
 		}
 
+		if (_datas[handle]->pFbx == nullptr) return;
+		if (animationName == "")
+		{
+			_datas[handle]->pFbx->Draw(_datas[handle]->transform, (int)_datas[handle]->nowFrame);
+			return;
+		}
 
-		//アニメーションを進める
-		_datas[handle]->nowFrame += _datas[handle]->animSpeed;
+			//アニメーションを進める
+			_datas[handle]->nowFrame += _datas[handle]->animSpeed;
 
 		//最後までアニメーションしたら戻す
 		if (_datas[handle]->nowFrame > (float)_datas[handle]->endFrame)
@@ -142,6 +148,7 @@ namespace Model
 		{
 			_datas[handle]->pFbx->Draw(_datas[handle]->transform, (int)_datas[handle]->nowFrame, animationName);
 		}
+
 	}
 
 	//任意のモデルを開放

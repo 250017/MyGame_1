@@ -24,6 +24,9 @@
       <UniqueIdentifier>{47a6a3f5-8cfd-436b-8d58-beccd108f3f3}</UniqueIdentifier>
       <Extensions>hlsl</Extensions>
     </Filter>
+    <Filter Include="Animal">
+      <UniqueIdentifier>{662a954b-7765-46b0-88bf-fb5d010b37b7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Engine\BoxCollider.cpp">
@@ -102,6 +105,20 @@
     <ClCompile Include="Mushroom.cpp" />
     <ClCompile Include="Meat.cpp" />
     <ClCompile Include="ObjectList.cpp" />
+    <ClCompile Include="Grass.cpp" />
+    <ClCompile Include="Animal.cpp">
+      <Filter>Animal</Filter>
+    </ClCompile>
+    <ClCompile Include="Bear.cpp">
+      <Filter>Animal</Filter>
+    </ClCompile>
+    <ClCompile Include="Deer.cpp">
+      <Filter>Animal</Filter>
+    </ClCompile>
+    <ClCompile Include="Rabbit.cpp">
+      <Filter>Animal</Filter>
+    </ClCompile>
+    <ClCompile Include="Fox.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\BoxCollider.h">
@@ -181,6 +198,22 @@
     <ClInclude Include="Meat.h" />
     <ClInclude Include="BehaviorTree.h" />
     <ClInclude Include="ObjectList.h" />
+    <ClInclude Include="Grass.h" />
+    <ClInclude Include="Animal.h">
+      <Filter>Animal</Filter>
+    </ClInclude>
+    <ClInclude Include="Bear.h">
+      <Filter>Animal</Filter>
+    </ClInclude>
+    <ClInclude Include="Deer.h">
+      <Filter>Animal</Filter>
+    </ClInclude>
+    <ClInclude Include="Rabbit.h">
+      <Filter>Animal</Filter>
+    </ClInclude>
+    <ClInclude Include="Fox.h">
+      <Filter>Animal</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\Simple2D.hlsl">

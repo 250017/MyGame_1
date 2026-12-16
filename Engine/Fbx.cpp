@@ -1,7 +1,7 @@
 #include "Fbx.h"
 #include "Direct3D.h"
 #include "FbxParts.h"
-
+#include "Debug.h"
 
 
 Fbx::Fbx():_animSpeed(0)
