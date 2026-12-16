@@ -18,8 +18,8 @@ AnimalSettings Deer::GetSettings()
     setting.EatTime = 15.0f;
     setting.HalfViewAngle = 70.0f; //視野角の半分を設定する
     setting.ViewDistance = 20.0f; //索敵距離の判定値を設定する
-    setting.AttackDistance = 20.0f; //攻撃距離の判定値を設定する
-    setting.EatDistance = 15.0f; //食事距離の判定値を設定する
+    setting.AttackDistance = 15.0f; //攻撃距離の判定値を設定する
+    setting.EatDistance = 10.0f; //食事距離の判定値を設定する
     setting.ChaceEnemySpeedMultiplier = 5.0f;
     setting.FleeSpeedMultiplier = 5.0f;
 
@@ -50,7 +50,7 @@ void Deer::Initialize()
         StartY,
         static_cast<float>(rand() % 50 - 25)
     };
-    transform_.scale_ = XMFLOAT3(0.05f, 0.05f, 0.05f);
+    transform_.scale_ = XMFLOAT3(0.03f, 0.03f, 0.03f);
 
     hModel_ = Model::Load("Deer.fbx");
 	Model::SetAnimSpeed(hModel_, 0.5f);
@@ -94,8 +94,8 @@ void Deer::Initialize()
     actionRoll_ = 0;
 
     Collider* collider = new SphereCollider(
-        { 0.0f, Setting.Height, 0.0f },
-        2.0f);
+        { 0.0f, Setting.Height * 2, 0.0f },
+        3.0f);
     AddCollider(collider);
 
     //ビヘイビアツリーへの登録
