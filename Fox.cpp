@@ -6,6 +6,7 @@
 #include "time.h"
 #include "Engine/Debug.h"
 
+
 //動物ごとの定数
 AnimalSettings Fox::GetSettings()
 {
@@ -68,7 +69,7 @@ void Fox::Initialize()
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
 
-    animationNum_ = 0;
+    animationNum_ = ANIM_IDLE_1;
     oldAnimationNum_ = 0;
     animationStartFrame_ = 0;
 
@@ -207,7 +208,7 @@ NodeStatus Fox::MoveToPlant()
     if (!isMoveToPlant)
     {
         isMoveToPlant = true;
-        animationNum_ = 11;
+        animationNum_ = ANIM_WALK;
     }
     Animal::DecideDirection(targetFood_);
     Animal::Move(moveSpeed_ * 3);
@@ -220,7 +221,7 @@ NodeStatus Fox::Eat()
     {
         isEating_ = true;
         isMoveToPlant = false;
-        animationNum_ = 3;
+        animationNum_ = ANI_EAT;
     }
     eatTimer_++;
     if (eatTimer_ > Setting.EatTime * 60 || targetFood_ == nullptr)
@@ -240,9 +241,9 @@ NodeStatus Fox::Idle()
     if (idleTimer_ == 0)
     {
         isWiting_ = true;
-        animationNum_ = rand() % 3 + 6;
+        animationNum_ = rand() % 3 + 5;
     }
-    else if (Model::IsFinishAnimation(hModel_)) animationNum_ = rand() % 3 + 6;
+    else if (Model::IsFinishAnimation(hModel_)) animationNum_ = rand() % 3 + 5;
     idleTimer_++;
     if (idleTimer_ > Setting.IdleTime * 60)
     {
@@ -253,7 +254,7 @@ NodeStatus Fox::Idle()
 
 NodeStatus Fox::Wander()
 {
-    animationNum_ = 11;
+    animationNum_ = ANIM_WALK;
     if (walkingTimer_ == 0)
     {
         hasDecidedDirection_ = false;

@@ -36,6 +36,16 @@ HRESULT Fbx::Load(std::string fileName)
 	fbxImporter->Import(pFbxScene_);
 	fbxImporter->Destroy();
 
+	//読み込んだシーンのメッシュを変換する準備
+	FbxGeometryConverter converter(pFbxManager_);
+
+	//元のメッシュを三角形化したメッシュに置き換える
+	if (!converter.Triangulate(pFbxScene_, true))
+	{
+		//三角形化に失敗したら読み込み失敗として終了する
+		return E_FAIL;
+	}
+
 	animationCount_ = pFbxScene_->GetSrcObjectCount<FbxAnimStack>();
 
 	for (int i = 0; i < animationCount_; i++)

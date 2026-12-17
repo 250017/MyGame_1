@@ -103,6 +103,9 @@ class FbxParts
 	Bone*			pBoneArray_;	// 各関節の情報
 	Weight*			pWeightArray_;	// ウェイト情報（頂点の対する各関節の影響度合い）
 
+	//メッシュの変換情報を取得するためにノードを保存する
+	FbxNode* meshNode_ = nullptr;
+
 
 
 	/////////privateな関数（Init関数から呼ばれる）//////////////////////////
@@ -151,5 +154,8 @@ public:
 	//レイキャスト（レイを飛ばして当たり判定）
 	//引数：data	必要なものをまとめたデータ
 	void RayCast(RayCastData *data);
+
+	
 };
+
 

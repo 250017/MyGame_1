@@ -47,5 +47,19 @@ private:
     Meat* meat;
 
 
+    //アニメーションの番号
+    int ANIM_ATTACK = 0;           // 攻撃
+    int ANIM_DEATH = 1;            // 死亡
+    int ANI_EAT = 2;              // 食事
+    int ANIM_CHASE = 3;            // 追跡
+    int ANIM_JUMP = 4;             // ジャンプ
+    int ANIM_IDLE_1 = 5;           // 待機1
+    int ANIM_IDLE_2 = 6;           // 待機2
+    int ANIM_IDLE_3 = 7;           // 待機3
+    int ANIM_HIT_RECOIL_LEFT = 8;  // 被弾して左にのけぞる
+    int ANIM_HIT_RECOIL_RIGHT = 9; // 被弾して右にのけぞる
+    int ANIM_JUMP_IN_PLACE = 10;   // その場でジャンプ
+    int ANIM_WALK = 11;            // 歩行
+
 };
 

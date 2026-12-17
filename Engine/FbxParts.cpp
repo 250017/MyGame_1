@@ -49,6 +49,7 @@ FbxParts::~FbxParts()
 //FBXファイルから情報をロードして諸々準備する
 HRESULT FbxParts::Init(FbxNode *pNode)
 {
+	meshNode_ = pNode;
 	//ノードからメッシュの情報を取得
 	FbxMesh* mesh = pNode->GetMesh();
 
@@ -271,17 +272,15 @@ void FbxParts::InitIndex(fbxsdk::FbxMesh * mesh)
 //骨の情報を準備
 void FbxParts::InitSkelton(FbxMesh * pMesh)
 {
-	// デフォーマ情報（ボーンとモデルの関連付け）の取得
-	FbxDeformer *   pDeformer = pMesh->GetDeformer(0);
-	if (pDeformer == nullptr)
+	//スキン型のデフォーマだけを取得する
+	pSkinInfo_ = static_cast<FbxSkin*>(
+		pMesh->GetDeformer(0, FbxDeformer::eSkin));
+
+	//スキンがない場合は終了する
+	if (pSkinInfo_ == nullptr)
 	{
-		//ボーン情報なし
 		return;
 	}
-
-
-	// デフォーマ情報からスキンメッシュ情報を取得
-	pSkinInfo_ = (FbxSkin *)pDeformer;
 
 	// 頂点からポリゴンを逆引きするための情報を作成する
 	struct  POLY_INDEX
@@ -484,64 +483,232 @@ void FbxParts::Draw(Transform& transform)
 //ボーン有りのモデルを描画
 void FbxParts::DrawSkinAnime(Transform& transform, FbxTime time)
 {
-	// ボーンごとの現在の行列を取得する
-	for (int i = 0; i < numBone_; i++)
+	//スキンがない場合は通常描画する
+	if (pSkinInfo_ == nullptr || meshNode_ == nullptr ||
+		numBone_ == 0)
 	{
-		FbxAnimEvaluator * evaluator = ppCluster_[i]->GetLink()->GetScene()->GetAnimationEvaluator();
-		FbxMatrix mCurrentOrentation = evaluator->GetNodeGlobalTransform(ppCluster_[i]->GetLink(), time);
+		Draw(transform);
+		return;
+	}
 
-		// 行列コピー（Fbx形式からDirectXへの変換）
-		XMFLOAT4X4 pose;
-		for (DWORD x = 0; x < 4; x++)
+	//この実装で扱うウェイト方式を取得する
+	FbxCluster::ELinkMode linkMode =
+		ppCluster_[0]->GetLinkMode();
+
+	//加算方式は別の計算が必要なので、この実装では扱わない
+	if (linkMode == FbxCluster::eAdditive)
+	{
+		return;
+	}
+
+	//メッシュ固有の幾何変換を作成する
+	FbxAMatrix geometry;
+	geometry.SetIdentity();
+	geometry.SetT(meshNode_->GetGeometricTranslation(
+		FbxNode::eSourcePivot));
+	geometry.SetR(meshNode_->GetGeometricRotation(
+		FbxNode::eSourcePivot));
+	geometry.SetS(meshNode_->GetGeometricScaling(
+		FbxNode::eSourcePivot));
+
+	//現在のメッシュの変換を取得する
+	FbxAMatrix meshCurrent =
+		meshNode_->EvaluateGlobalTransform(time);
+
+	//変形後の頂点位置を蓄積する領域を用意する
+	std::vector<XMFLOAT3> positions(
+		vertexCount_, XMFLOAT3(0.0f, 0.0f, 0.0f));
+
+	//変形後の法線を蓄積する領域を用意する
+	std::vector<XMFLOAT3> normals(
+		vertexCount_, XMFLOAT3(0.0f, 0.0f, 0.0f));
+
+	//各頂点のウェイト合計を用意する
+	std::vector<double> weightSums(vertexCount_, 0.0);
+
+	//各ボーンによる変形を計算する
+	for (int bone = 0; bone < numBone_; bone++)
+	{
+		//対象のクラスタを取得する
+		FbxCluster* cluster = ppCluster_[bone];
+
+		//リンク先がないクラスタは除外する
+		if (cluster == nullptr || cluster->GetLink() == nullptr)
 		{
-			for (DWORD y = 0; y < 4; y++)
+			continue;
+		}
+
+		//メッシュのバインド行列を取得する
+		FbxAMatrix meshBind;
+		cluster->GetTransformMatrix(meshBind);
+
+		//ボーンのバインド行列を取得する
+		FbxAMatrix boneBind;
+		cluster->GetTransformLinkMatrix(boneBind);
+
+		//現在のボーンの行列を取得する
+		FbxAMatrix boneCurrent =
+			cluster->GetLink()->EvaluateGlobalTransform(time);
+
+		//元の頂点からFBXシーン座標へ変換する行列を作る
+		FbxAMatrix skinMatrix =
+			boneCurrent * boneBind.Inverse() *
+			meshBind * geometry;
+
+		//FBX行列をDirectXの行列に変換する
+		XMFLOAT4X4 matrixData;
+		for (int row = 0; row < 4; row++)
+		{
+			for (int column = 0; column < 4; column++)
 			{
-				pose(x, y) = (float)mCurrentOrentation.Get(x, y);
+				matrixData(row, column) =
+					static_cast<float>(
+						skinMatrix.Get(row, column));
 			}
 		}
 
-		// オフセット時のポーズの差分を計算する
-		pBoneArray_[i].newPose = XMLoadFloat4x4(&pose);
-		pBoneArray_[i].diffPose = XMMatrixInverse(nullptr, pBoneArray_[i].bindPose);
-		pBoneArray_[i].diffPose *= pBoneArray_[i].newPose;
+		//法線用に逆転置行列を作る
+		XMMATRIX matrix = XMLoadFloat4x4(&matrixData);
+		XMMATRIX normalMatrix = XMMatrixTranspose(
+			XMMatrixInverse(nullptr, matrix));
+
+		//クラスタが参照する頂点とウェイトを取得する
+		int count = cluster->GetControlPointIndicesCount();
+		int* indices = cluster->GetControlPointIndices();
+		double* weights = cluster->GetControlPointWeights();
+
+		//影響を受ける頂点へ変形結果を加算する
+		for (int index = 0; index < count; index++)
+		{
+			//対象の頂点番号を取得する
+			int vertex = indices[index];
+
+			//範囲外の頂点番号は除外する
+			if (vertex < 0 ||
+				vertex >= static_cast<int>(vertexCount_))
+			{
+				continue;
+			}
+
+			//ウェイトを取得する
+			float weight = static_cast<float>(weights[index]);
+
+			//元の位置と法線を取得する
+			XMVECTOR position = XMLoadFloat3(
+				&pWeightArray_[vertex].posOrigin);
+			XMVECTOR normal = XMLoadFloat3(
+				&pWeightArray_[vertex].normalOrigin);
+
+			//変形した位置にウェイトを掛ける
+			position = XMVector3TransformCoord(
+				position, matrix) * weight;
+
+			//変形した法線にウェイトを掛ける
+			normal = XMVector3TransformNormal(
+				normal, normalMatrix) * weight;
+
+			//位置の変形結果を加算する
+			XMStoreFloat3(
+				&positions[vertex],
+				XMLoadFloat3(&positions[vertex]) + position);
+
+			//法線の変形結果を加算する
+			XMStoreFloat3(
+				&normals[vertex],
+				XMLoadFloat3(&normals[vertex]) + normal);
+
+			//ウェイトの合計を加算する
+			weightSums[vertex] += weights[index];
+		}
 	}
 
-	// 各ボーンに対応した頂点の変形制御
-	for (DWORD i = 0; i < vertexCount_; i++)
+	//ウェイトなしの頂点に使うメッシュ変換を作る
+	FbxAMatrix meshMatrix = meshCurrent * geometry;
+	XMFLOAT4X4 meshData;
+	for (int row = 0; row < 4; row++)
 	{
-		// 各頂点ごとに、「影響するボーン×ウェイト値」を反映させた関節行列を作成する
-		XMMATRIX  matrix;
-		ZeroMemory(&matrix, sizeof(matrix));
-		for (int m = 0; m < numBone_; m++)
+		for (int column = 0; column < 4; column++)
 		{
-			if (pWeightArray_[i].pBoneIndex[m] < 0)
-			{
-				break;
-			}
-			matrix += pBoneArray_[pWeightArray_[i].pBoneIndex[m]].diffPose * pWeightArray_[i].pBoneWeight[m];
+			meshData(row, column) =
+				static_cast<float>(meshMatrix.Get(row, column));
+		}
+	}
 
+	//メッシュの位置と法線の変換行列を作る
+	XMMATRIX meshTransform = XMLoadFloat4x4(&meshData);
+	XMMATRIX meshNormal = XMMatrixTranspose(
+		XMMatrixInverse(nullptr, meshTransform));
+
+	//各頂点の最終結果を設定する
+	for (DWORD vertex = 0; vertex < vertexCount_; vertex++)
+	{
+		//スキニングの加算結果を取得する
+		XMVECTOR position = XMLoadFloat3(&positions[vertex]);
+		XMVECTOR normal = XMLoadFloat3(&normals[vertex]);
+
+		//元の位置をFBXシーン座標へ変換する
+		XMVECTOR originalPosition = XMVector3TransformCoord(
+			XMLoadFloat3(&pWeightArray_[vertex].posOrigin),
+			meshTransform);
+
+		//元の法線をFBXシーン座標へ変換する
+		XMVECTOR originalNormal = XMVector3TransformNormal(
+			XMLoadFloat3(&pWeightArray_[vertex].normalOrigin),
+			meshNormal);
+
+		//ウェイトなしの頂点はメッシュの変換だけ適用する
+		if (weightSums[vertex] <= 0.0)
+		{
+			position = originalPosition;
+			normal = originalNormal;
+		}
+		//正規化方式ではウェイト合計で割る
+		else if (linkMode == FbxCluster::eNormalize)
+		{
+			float total = static_cast<float>(weightSums[vertex]);
+			position /= total;
+			normal /= total;
+		}
+		//合計1方式では残りの影響を元の頂点で補う
+		else if (linkMode == FbxCluster::eTotalOne)
+		{
+			float remaining =
+				1.0f - static_cast<float>(weightSums[vertex]);
+			position += originalPosition * remaining;
+			normal += originalNormal * remaining;
 		}
 
-		// 作成された関節行列を使って、頂点を変形する
-		XMVECTOR Pos = XMLoadFloat3(&pWeightArray_[i].posOrigin);
-		XMVECTOR Normal = XMLoadFloat3(&pWeightArray_[i].normalOrigin);
-		XMStoreFloat3(&pVertexData_[i].position,XMVector3TransformCoord(Pos, matrix));
-		XMStoreFloat3(&pVertexData_[i].normal, XMVector3TransformCoord(Normal, matrix));
+		//頂点位置を書き込む
+		XMStoreFloat3(&pVertexData_[vertex].position, position);
 
+		//法線を正規化して書き込む
+		XMStoreFloat3(
+			&pVertexData_[vertex].normal,
+			XMVector3Normalize(normal));
 	}
 
-	// 頂点バッファをロックして、変形させた後の頂点情報で上書きする
-	D3D11_MAPPED_SUBRESOURCE msr = {};
-	Direct3D::pContext_->Map(pVertexBuffer_, 0, D3D11_MAP_WRITE_DISCARD, 0, &msr);
-	if (msr.pData)
+	//GPUの頂点バッファを更新する
+	D3D11_MAPPED_SUBRESOURCE mapped{};
+	HRESULT result = Direct3D::pContext_->Map(
+		pVertexBuffer_, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped);
+
+	//バッファの更新に失敗した場合は終了する
+	if (FAILED(result))
 	{
-		memcpy_s(msr.pData, msr.RowPitch, pVertexData_, sizeof(VERTEX) * vertexCount_);
-		Direct3D::pContext_->Unmap(pVertexBuffer_, 0);
+		return;
 	}
 
+	//変形後の頂点データをコピーする
+	memcpy(
+		mapped.pData,
+		pVertexData_,
+		sizeof(VERTEX) * vertexCount_);
 
+	//バッファの更新を終了する
+	Direct3D::pContext_->Unmap(pVertexBuffer_, 0);
+
+	//ゲーム側のTransformを使って描画する
 	Draw(transform);
-
 }
 
 void FbxParts::DrawMeshAnime(Transform& transform, FbxTime time, FbxScene * scene)
