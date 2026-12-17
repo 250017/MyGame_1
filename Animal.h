@@ -10,6 +10,7 @@
 struct AnimalSettings
 {
     float Height; //高さ
+    float AttackPower; //攻撃力
     float StartHp; //基準のHP
     float FleeTime; //逃げる時間
     float IdleTime; //待機時間
@@ -57,6 +58,9 @@ protected:
     void DecideRandomDirection(); //ランダムに方向を設定
     void Move(float moveSpeed);
     void SnapToGround(float height);
+    void TakeDamageFrom(GameObject* attacker); //攻撃を受けた時Hpを減らす処理
+    float GetAttackPower(GameObject* attacker); //攻撃力をもらう
+
 
     //自分自身から対象までの距離の2条を取得する関数
     float GetDistance(GameObject* target); 
@@ -74,7 +78,7 @@ protected:
     //ビヘイビアツリー関連
     NodeStatus Die();
     NodeStatus Flee();
-    NodeStatus Attack();
+    NodeStatus Attack(GameObject* target);
     NodeStatus MoveToTarget(GameObject* target); //対象まで移動する関数
 
     NodeStatus IsDead();

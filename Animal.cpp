@@ -284,6 +284,10 @@ void Animal::SnapToGround(float height)
     }
 }
 
+void Animal::TakeDamageFrom(GameObject* attacker)
+{
+}
+
 void Animal::ResetActionState()
 {
     isWiting_ = false;
@@ -427,16 +431,16 @@ NodeStatus Animal::Flee()
     return NodeStatus::Running;
 }
 
-NodeStatus Animal::Attack()
+NodeStatus Animal::Attack(GameObject* target)
 {
-    if (attackTimer_ == 0)
+    if (!isAttack_)
     {
         isAttack_ = true;
         isMoveToEnemy = false;
         animationNum_ = Setting.AnimAttack;
     }
-    attackTimer_++;
     Animal::DecideDirection(targetEnemy_);
+
     if (attackTimer_ > Setting.AttackTime || targetEnemy_ == nullptr)
     {
         isAttack_ = false;

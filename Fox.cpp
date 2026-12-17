@@ -293,9 +293,9 @@ NodeStatus Fox::CanAttackEnemy()
 
 NodeStatus Fox::CanChaseEnemy()
 {
-    if (hp_ / Setting.StartHp < 0.5 ||
-        (!hasPendingHitFromPlayer_ && !hasPendingHitFromAnimal_))
+    if (hp_ / Setting.StartHp < 0.5)
         return NodeStatus::Failure;
+    targetEnemy_ = Animal::FindNearestVisibleTarget(ObjectList::GetAnimals());
     if (hasPendingHitFromPlayer_) targetEnemy_ = player_;
     else if (hasPendingHitFromAnimal_)
         targetEnemy_ = Animal::NearestTarget(ObjectList::GetAnimals());
