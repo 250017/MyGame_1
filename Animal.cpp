@@ -398,7 +398,7 @@ GameObject* Animal::NearestTarget(std::vector<GameObject*> objectList)
 
 NodeStatus Animal::Die()
 {
-    animationNum_ = 2;
+    animationNum_ = Setting.AnimDeath;
     if (Model::IsFinishAnimation(hModel_))
     {
         isDead_ = true;
@@ -414,7 +414,7 @@ NodeStatus Animal::Flee()
         //最初の方向に逃げ続ける
         Animal::DecideEscapeDirection(targetEnemy_);
         isFleeing_ = true;
-        animationNum_ = 4;
+        animationNum_ = Setting.AnimDash;
     }
     Animal::DecideEscapeDirection(targetEnemy_);
     fleeTimer_++;
@@ -433,7 +433,7 @@ NodeStatus Animal::Attack()
     {
         isAttack_ = true;
         isMoveToEnemy = false;
-        animationNum_ = 0;
+        animationNum_ = Setting.AnimAttack;
     }
     attackTimer_++;
     Animal::DecideDirection(targetEnemy_);
@@ -452,7 +452,7 @@ NodeStatus Animal::Attack()
 
 NodeStatus Animal::MoveToTarget(GameObject* target)
 {
-    animationNum_ = 4;
+    animationNum_ = Setting.AnimDash;
     Animal::DecideDirection(target);
 
     Animal::Move(moveSpeed_ * Setting.ChaceEnemySpeedMultiplier);

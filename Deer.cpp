@@ -27,6 +27,10 @@ AnimalSettings Deer::GetSettings()
     setting.WanderRate = 5.0f;
     setting.IdleRate = 30.0f;
 
+    setting.AnimDeath = 2;
+    setting.AnimDash = 4;
+    setting.AnimAttack = 0;
+
     return setting;
 }
 

@@ -27,6 +27,11 @@ struct AnimalSettings
     float EatRate;
     float WanderRate;
     float IdleRate;
+
+    //動物共通の処理のためのアニメーション
+    int AnimDeath;
+    int AnimDash;
+    int AnimAttack;
 };
 
 class Animal : public GameObject

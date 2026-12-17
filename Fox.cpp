@@ -28,6 +28,10 @@ AnimalSettings Fox::GetSettings()
     setting.WanderRate = 5.0f;
     setting.IdleRate = 30.0f;
 
+    setting.AnimDeath = 1;
+    setting.AnimDash = 3;
+    setting.AnimAttack = 0;
+
     return setting;
 }
 
