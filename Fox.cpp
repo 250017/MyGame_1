@@ -19,7 +19,7 @@ AnimalSettings Fox::GetSettings()
     setting.EatTime = 15.0f;
     setting.HalfViewAngle = 70.0f; //視野角の半分を設定する
     setting.ViewDistance = 20.0f; //索敵距離の判定値を設定する
-    setting.AttackDistance = 15.0f; //攻撃距離の判定値を設定する
+    setting.AttackDistance = 10.0f; //攻撃距離の判定値を設定する
     setting.EatDistance = 10.0f; //食事距離の判定値を設定する
     setting.ChaceEnemySpeedMultiplier = 5.0f;
     setting.FleeSpeedMultiplier = 5.0f;
@@ -106,21 +106,13 @@ void Fox::Initialize()
     AddCollider(collider);
 
     //ビヘイビアツリーへの登録
-    chaseEnemySequence_.AddChild([this]()->NodeStatus
-        {
-            if (isMoveToEnemy) return NodeStatus::Success;
-            return CanChaseEnemy();
-        });
-    chaseEnemySequence_.AddChild([this]()->NodeStatus
-        {
-            return MoveToTarget(targetEnemy_);
-        });
     eatSequence_.AddChild([this]()->NodeStatus
         {
             return IsTargetInEatRange(targetFood_);
         });
     eatSequence_.AddChild([this]()->NodeStatus
         {
+            Animal::ChangeState(State::Eat);
             return Eat();
         });
     chasePlantSequence_.AddChild([this]()->NodeStatus
@@ -131,6 +123,7 @@ void Fox::Initialize()
         });
     chasePlantSequence_.AddChild([this]()->NodeStatus
         {
+            Animal::ChangeState(State::Chase);
             return MoveToPlant();
         });
 
@@ -193,13 +186,7 @@ void Fox::Update()
 
 void Fox::Draw()
 {
-    if (oldAnimationNum_ != animationNum_)
-    {
-        Model::SetAnimNum(hModel_, animationNum_);
-        oldAnimationNum_ = animationNum_;
-    }
-    Model::SetTransform(hModel_, transform_);
-    Model::Draw(hModel_, Model::GetAnimName(hModel_, animationNum_));
+    Animal::Draw();
     //CollisionDraw();
 }
 
@@ -226,6 +213,7 @@ NodeStatus Fox::Eat()
         isEating_ = true;
         isMoveToPlant = false;
         animationNum_ = ANI_EAT;
+        Debug::Log("Eat", true);
     }
     eatTimer_++;
     if (eatTimer_ > Setting.EatTime * 60 || targetFood_ == nullptr)
@@ -246,6 +234,7 @@ NodeStatus Fox::Idle()
     {
         isWiting_ = true;
         animationNum_ = rand() % 3 + 5;
+        Debug::Log("Idle", true);
     }
     else if (Model::IsFinishAnimation(hModel_)) animationNum_ = rand() % 3 + 5;
     idleTimer_++;
@@ -263,6 +252,7 @@ NodeStatus Fox::Wander()
     {
         hasDecidedDirection_ = false;
         isWalking_ = true;
+        Debug::Log("Wander", true);
     }
     if (!hasDecidedDirection_)
     {
@@ -283,12 +273,7 @@ NodeStatus Fox::Wander()
 
 NodeStatus Fox::CanAttackEnemy()
 {
-    if (Fox::CanChaseEnemy() == NodeStatus::Failure)
-        return NodeStatus::Failure;
-    if (IsTargetInAttackRange(targetEnemy_) == NodeStatus::Failure)
-        return NodeStatus::Failure;
-
-    return NodeStatus::Success;
+    return Animal::IsTargetInAttackRange(targetEnemy_);
 }
 
 NodeStatus Fox::CanChaseEnemy()

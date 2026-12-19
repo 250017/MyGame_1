@@ -35,10 +35,6 @@ private:
 
     //セレクターのルート
     Selector root_;
-    //攻撃処理
-    Sequence attackSequence_;
-    //敵を追う処理
-    Sequence chaseEnemySequence_;
     //植物の発見とそこに向かう処理
     Sequence chasePlantSequence_;
     //回復条件と食事処理

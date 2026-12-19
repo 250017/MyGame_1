@@ -35,6 +35,17 @@ struct AnimalSettings
     int AnimAttack;
 };
 
+enum State
+{
+    Idle,
+    Wnader,
+    Chase,
+    Attack,
+    Flee,
+    Eat,
+    Dead
+};
+
 class Animal : public GameObject
 {
 public:
@@ -59,6 +70,7 @@ protected:
     void Move(float moveSpeed);
     void SnapToGround(float height);
     void TakeDamageFrom(GameObject* attacker); //攻撃を受けた時Hpを減らす処理
+    void ChangeState(State state);
     float GetAttackPower(GameObject* attacker); //攻撃力をもらう
 
 
@@ -138,6 +150,8 @@ protected:
 
 
     //Animalで初期化する変数・定数
+    State state_;
+
     const int MapWidth = 75;
     const int MapDepth = 75;
     const XMVECTOR Front = { 0, 0, 1, 0 };//前ベクトル
@@ -162,4 +176,6 @@ protected:
     Sequence deathSequence_;
     Sequence fleeSequence_;
     Sequence attackSequence_;
+    //敵を追う処理
+    Sequence chaseEnemySequence_;
 };

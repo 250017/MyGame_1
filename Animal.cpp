@@ -32,6 +32,7 @@ void Animal::Initialize()
     //transform_.scale_ = XMFLOAT3(1.0f, 1.0f, 1.0f);
     //SphereCollider* collider = new SphereCollider({ 0.0f, 0.0f, 0.0f }, 1.0f);
     //AddCollider(collider)
+    state_ = State::Idle;
 
     timer_ = 0;
 
@@ -61,6 +62,7 @@ void Animal::Initialize()
         });
     deathSequence_.AddChild([this]()->NodeStatus
         {
+            ChangeState(State::Dead);
             return Die();
         });
     fleeSequence_.AddChild([this]()->NodeStatus
@@ -74,7 +76,7 @@ void Animal::Initialize()
         });
     fleeSequence_.AddChild([this]()->NodeStatus
         {
-            Animal::ResetActionState();
+            ChangeState(State::Flee);
             return Flee();
         });
     attackSequence_.AddChild([this]()->NodeStatus
@@ -83,7 +85,17 @@ void Animal::Initialize()
         });
     attackSequence_.AddChild([this]()->NodeStatus
         {
-            return Attack();
+            ChangeState(State::Attack);
+            return Attack(targetEnemy_);
+        });
+    chaseEnemySequence_.AddChild([this]()->NodeStatus
+        {
+            return CanChaseEnemy();
+        });
+    chaseEnemySequence_.AddChild([this]()->NodeStatus
+        {
+            ChangeState(State::Chase);
+            return MoveToTarget(targetEnemy_);
         });
 }
 
@@ -124,6 +136,13 @@ void Animal::Update()
 
 void Animal::Draw()
 {
+    if (oldAnimationNum_ != animationNum_)
+    {
+        Model::SetAnimNum(hModel_, animationNum_);
+        oldAnimationNum_ = animationNum_;
+    }
+    Model::SetTransform(hModel_, transform_);
+    Model::Draw(hModel_, Model::GetAnimName(hModel_, animationNum_));
 }
 
 void Animal::Release()
@@ -288,6 +307,15 @@ void Animal::TakeDamageFrom(GameObject* attacker)
 {
 }
 
+void Animal::ChangeState(State state)
+{
+    if (state_ != state)
+    {
+        state_ = state;
+        ResetActionState();
+    }
+}
+
 void Animal::ResetActionState()
 {
     isWiting_ = false;
@@ -295,6 +323,7 @@ void Animal::ResetActionState()
     isEating_ = false;
     isFleeing_ = false;
     isMoving_ = false;
+    isAttack_ = false;
     isActionFinished_ = false;
 
     eatTimer_ = 0;
@@ -382,13 +411,25 @@ GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList)
 
 GameObject* Animal::NearestTarget(std::vector<GameObject*> objectList)
 {
-    vector<GameObject*> viewObjectList = {};
+    if (objectList.empty()) return nullptr;
+    vector<GameObject*> viewObjectList = objectList;
     GameObject* object = nullptr;
 
-    object = viewObjectList[0];//とりあえず一番最初を入れておく
-
-    for (int i = 1; i < viewObjectList.size(); i++)
+    for (int i = 0; i < viewObjectList.size(); i++)
     {
+        if (objectList[i] == this || objectList[i]->GetObjectName() == this->GetObjectName())
+        {
+            continue; //自分自身と同じ種族は除外
+        }
+        object = objectList[i]; //自分自身と同じ種類を抜いた基準のオブジェクト
+    }
+
+    for (int i = 0; i < viewObjectList.size(); i++)
+    {
+        if (objectList[i] == this || objectList[i]->GetObjectName() == this->GetObjectName())
+        {
+            continue; //自分自身と同じ種族は除外
+        }
         float currentDistance = Animal::GetDistance(object);//自分自身から比べるほうへの距離
         float candidateDistance = Animal::GetDistance(viewObjectList[i]);//自分自身から比べるほうへの距離
 
@@ -441,7 +482,7 @@ NodeStatus Animal::Attack(GameObject* target)
     }
     Animal::DecideDirection(targetEnemy_);
 
-    if (attackTimer_ > Setting.AttackTime || targetEnemy_ == nullptr)
+    if (Model::IsFinishAnimation(hModel_) || targetEnemy_ == nullptr)
     {
         isAttack_ = false;
         attackTimer_ = 0;
