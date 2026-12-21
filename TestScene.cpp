@@ -40,9 +40,9 @@ void TestScene::Initialize()
 	srand((unsigned int)time(NULL));
 	Instantiate<Player>(this);
 	Instantiate<Ground>(this);
-	ObjectList::AddAnimal(Instantiate<Deer>(this));
-	Instantiate<Fox>(this);
-	for (int i = 0; i < 5; i++) ObjectList::AddPlant(Instantiate<Grass>(this));
+	ObjectList::AddList(Instantiate<Deer>(this));
+	ObjectList::AddList(Instantiate<Fox>(this));
+	for (int i = 0; i < 5; i++) ObjectList::AddList(Instantiate<Grass>(this));
 	//ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 
 	//ObjectList::AddAnimal(Instantiate<Bear>(this));

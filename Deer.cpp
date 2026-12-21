@@ -6,12 +6,13 @@
 #include "time.h"
 #include "Engine/Debug.h"
 
+
 //動物ごとの定数
 AnimalSettings Deer::GetSettings()
 {
     AnimalSettings setting{};
     setting.Height = 3.0f; //高さを設定する
-    setting.AttackPower = 5.0f;
+    setting.AttackPower = 1.0f;
     setting.StartHp = 100.0f; //基準のHPを設定する
     setting.FleeTime = 10.0f; //逃走時間を設定する
     setting.IdleTime = 15.0f; //待機時間
@@ -19,7 +20,7 @@ AnimalSettings Deer::GetSettings()
     setting.EatTime = 15.0f;
     setting.HalfViewAngle = 70.0f; //視野角の半分を設定する
     setting.ViewDistance = 20.0f; //索敵距離の判定値を設定する
-    setting.AttackDistance = 15.0f; //攻撃距離の判定値を設定する
+    setting.AttackDistance = 10.0f; //攻撃距離の判定値を設定する
     setting.EatDistance = 10.0f; //食事距離の判定値を設定する
     setting.ChaceEnemySpeedMultiplier = 5.0f;
     setting.FleeSpeedMultiplier = 5.0f;
@@ -28,27 +29,29 @@ AnimalSettings Deer::GetSettings()
     setting.WanderRate = 5.0f;
     setting.IdleRate = 30.0f;
 
-    setting.AnimDeath = 2;
-    setting.AnimDash = 4;
+    setting.AnimDeath = 1;
+    setting.AnimDash = 3;
     setting.AnimAttack = 0;
 
     return setting;
 }
 
 Deer::Deer(GameObject* pParent)
-	:Animal(pParent, "Deer", ObjectType::Animal, 
+    :Animal(pParent, "Deer", ObjectType::Animal,
         GetSettings())
-{}
+{
+}
 
 Deer::~Deer()
-{}
+{
+}
 
 void Deer::Initialize()
 {
     Animal::Initialize();
 
     AnimalSettings setting{};
-    
+
 
     transform_.position_ = XMFLOAT3{
         static_cast<float>(rand() % 50 - 25),
@@ -58,20 +61,20 @@ void Deer::Initialize()
     transform_.scale_ = XMFLOAT3(0.03f, 0.03f, 0.03f);
 
     hModel_ = Model::Load("Deer.fbx");
-	Model::SetAnimSpeed(hModel_, 0.5f);
-	Model::SetAnimNum(hModel_, 5);
+    Model::SetAnimSpeed(hModel_, 0.5f);
+    Model::SetAnimNum(hModel_, 5);
 
     hp_ = Setting.StartHp;
 
     moveSpeed_ = 0.1;
 
-   
+
     fleeTimer_ = 0;
 
     targetEnemy_ = nullptr;
     targetFood_ = nullptr;
 
-    animationNum_ = 0;
+    animationNum_ = ANIM_IDLE;
     oldAnimationNum_ = 0;
     animationStartFrame_ = 0;
 
@@ -88,7 +91,7 @@ void Deer::Initialize()
     isWiting_ = false;
     isWalking_ = false;
 
-	isActionFinished_ = true;
+    isActionFinished_ = true;
 
     meat = nullptr;
 
@@ -104,33 +107,26 @@ void Deer::Initialize()
     AddCollider(collider);
 
     //ビヘイビアツリーへの登録
-    chaseEnemySequence_.AddChild([this]()->NodeStatus
-        {
-            if (isMoveToEnemy) return NodeStatus::Success;
-            return CanChaseEnemy();
-        });
-    chaseEnemySequence_.AddChild([this]()->NodeStatus
-        {
-            return MoveToTarget(targetEnemy_);
-        });
     eatSequence_.AddChild([this]()->NodeStatus
         {
             return IsTargetInEatRange(targetFood_);
         });
     eatSequence_.AddChild([this]()->NodeStatus
         {
+            Animal::ChangeState(State::Eat);
             return Eat();
         });
     chasePlantSequence_.AddChild([this]()->NodeStatus
         {
-			if (isMoveToPlant) return NodeStatus::Success;
+            if (isMoveToPlant) return NodeStatus::Success;
             return HasFoundFood(
-                Animal::FindNearestVisibleTarget(ObjectList::GetPlants()));
+                Animal::FindNearestVisibleTarget(ObjectList::GetPlants(), false));
         });
-	chasePlantSequence_.AddChild([this]()->NodeStatus
-		{
-			return MoveToPlant();
-		});
+    chasePlantSequence_.AddChild([this]()->NodeStatus
+        {
+            Animal::ChangeState(State::Chase);
+            return MoveToTarget(targetFood_);
+        });
 
     //ルートへの登録
     root_.AddChild([this]()->NodeStatus
@@ -151,18 +147,18 @@ void Deer::Initialize()
         });
     root_.AddChild([this]()->NodeStatus
         {
-			if (actionRoll_ >= Setting.EatRate) return NodeStatus::Failure;
+            if (actionRoll_ >= Setting.EatRate) return NodeStatus::Failure;
             return eatSequence_.UpdateNode();
         });
-	root_.AddChild([this]()->NodeStatus
-		{
-			if (actionRoll_ >= Setting.EatRate) return NodeStatus::Failure;
-			return chasePlantSequence_.UpdateNode();
-		});
     root_.AddChild([this]()->NodeStatus
         {
-			//乱数がEatなのに、食べる対象がない場合は失敗にする
-			if (actionRoll_ >= Setting.EatRate + Setting.IdleRate || actionRoll_ < Setting.EatRate) 
+            if (actionRoll_ >= Setting.EatRate) return NodeStatus::Failure;
+            return chasePlantSequence_.UpdateNode();
+        });
+    root_.AddChild([this]()->NodeStatus
+        {
+            //乱数がEatなのに、食べる対象がない場合は失敗にする
+            if (actionRoll_ >= Setting.EatRate + Setting.IdleRate || actionRoll_ < Setting.EatRate)
                 return NodeStatus::Failure;
             return Idle();
         });
@@ -179,38 +175,33 @@ void Deer::Update()
     {
         Animal::ResetActionState();
         actionRoll_ = rand() % 100;
-		isActionFinished_ = false;
+        isActionFinished_ = false;
         Debug::Log("actionRoll_:" + std::to_string(actionRoll_), true);
 
     }
     root_.UpdateNode();
 
 
-	Animal::Update();
+    Animal::Update();
 }
 
 void Deer::Draw()
 {
-    if (oldAnimationNum_ != animationNum_)
-    {
-        Model::SetAnimNum(hModel_, animationNum_);
-        oldAnimationNum_ = animationNum_;
-    }
-	Model::SetTransform(hModel_, transform_);
-	Model::Draw(hModel_, Model::GetAnimName(hModel_, animationNum_));
-    CollisionDraw();
+    Animal::Draw();
+    //CollisionDraw();
 }
 
 void Deer::Release()
-{}
+{
+}
 
 NodeStatus Deer::MoveToPlant()
 {
-	if (!isMoveToPlant)
-	{
-		isMoveToPlant = true;
-        animationNum_ = 12;
-	}
+    if (!isMoveToPlant)
+    {
+        isMoveToPlant = true;
+        animationNum_ = ANIM_WALK;
+    }
     Animal::DecideDirection(targetFood_);
     Animal::Move(moveSpeed_ * 3);
     return NodeStatus::Running;
@@ -222,7 +213,8 @@ NodeStatus Deer::Eat()
     {
         isEating_ = true;
         isMoveToPlant = false;
-        animationNum_ = 3;
+        Animal::SetAnimation(ANIM_EAT);
+        Debug::Log("Eat", true);
     }
     eatTimer_++;
     if (eatTimer_ > Setting.EatTime * 60 || targetFood_ == nullptr)
@@ -230,8 +222,8 @@ NodeStatus Deer::Eat()
         isEating_ = false;
         eatTimer_ = 0;
         ObjectList::RemoveObject(targetFood_);
-		isActionFinished_ = true;
-		if (targetFood_ != nullptr) targetFood_->KillMe();
+        isActionFinished_ = true;
+        if (targetFood_ != nullptr) targetFood_->KillMe();
         return NodeStatus::Success;
     }
     return NodeStatus::Running;
@@ -242,24 +234,27 @@ NodeStatus Deer::Idle()
     if (idleTimer_ == 0)
     {
         isWiting_ = true;
-        animationNum_ = rand() % 3 + 6;
+        Animal::SetAnimation(rand() % 3 + 5);
+        Debug::Log("Idle", true);
     }
-    else if (Model::IsFinishAnimation(hModel_)) animationNum_ = rand() % 3 + 6;
+    else if (Model::IsFinishAnimation(hModel_)) Animal::SetAnimation(rand() % 3 + 5);
     idleTimer_++;
     if (idleTimer_ > Setting.IdleTime * 60)
     {
-		isActionFinished_ = true;
+        isActionFinished_ = true;
     }
     return NodeStatus::Running;
 }
 
 NodeStatus Deer::Wander()
 {
-    animationNum_ = 12;
     if (walkingTimer_ == 0)
     {
         hasDecidedDirection_ = false;
         isWalking_ = true;
+        Animal::SetAnimation(ANIM_WALK);
+
+        Debug::Log("Wander", true);
     }
     if (!hasDecidedDirection_)
     {
@@ -272,7 +267,7 @@ NodeStatus Deer::Wander()
     {
         isWalking_ = false;
         walkingTimer_ = 0;
-		isActionFinished_ = true;
+        isActionFinished_ = true;
     }
 
     return NodeStatus::Running;
@@ -280,12 +275,7 @@ NodeStatus Deer::Wander()
 
 NodeStatus Deer::CanAttackEnemy()
 {
-    if (Deer::CanChaseEnemy() == NodeStatus::Failure)
-        return NodeStatus::Failure;
-    if (IsTargetInAttackRange(targetEnemy_) == NodeStatus::Failure)
-        return NodeStatus::Failure;
-
-    return NodeStatus::Success;
+    return Animal::IsTargetInAttackRange(targetEnemy_);
 }
 
 NodeStatus Deer::CanChaseEnemy()
@@ -293,9 +283,8 @@ NodeStatus Deer::CanChaseEnemy()
     if (hp_ / Setting.StartHp < 0.5 ||
         (!hasPendingHitFromPlayer_ && !hasPendingHitFromAnimal_))
         return NodeStatus::Failure;
-    if (hasPendingHitFromPlayer_) targetEnemy_ = player_;
-    else if (hasPendingHitFromAnimal_)
-        targetEnemy_ = Animal::NearestTarget(ObjectList::GetAnimals());
+    if (!hasPendingHitFromPlayer_) return NodeStatus::Failure;
+    else if (!hasPendingHitFromAnimal_) return NodeStatus::Failure;
     if (targetEnemy_ == nullptr) return NodeStatus::Failure;
     return NodeStatus::Success;
 }

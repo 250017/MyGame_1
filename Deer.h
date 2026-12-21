@@ -35,10 +35,6 @@ private:
 
     //セレクターのルート
     Selector root_;
-    //攻撃処理
-    Sequence attackSequence_;
-    //敵を追う処理
-    Sequence chaseEnemySequence_;
     //植物の発見とそこに向かう処理
     Sequence chasePlantSequence_;
     //回復条件と食事処理
@@ -46,6 +42,12 @@ private:
 
     Meat* meat;
 
-   
+    int ANIM_ATTACK = 0;
+    int ANIM_KICK_ATTACK = 1;
+    int ANIM_EAT = 3;
+    int ANIM_CHASE = 4;
+    int ANIM_IDLE = 6;
+
+    int ANIM_WALK = 12;
 };
 

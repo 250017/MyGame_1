@@ -406,4 +406,13 @@ XMMATRIX GameObject::GetWorldMatrix(void)
 	return transform_.GetWorldMatrix();
 }
 
+void GameObject::TakeDamageFrom(GameObject* attacker)
+{
+}
+
+float GameObject::GetAttackPower()
+{
+	return 0;
+}
+
 

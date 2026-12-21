@@ -72,7 +72,10 @@ public:
 	//戻値：ワールド行列
 	XMMATRIX GetWorldMatrix();
 
+	//攻撃された時の処理
+	virtual void TakeDamageFrom(GameObject* attacker);
 
+	virtual float GetAttackPower();
 
 	//各フラグの制御
 	bool IsDead();			// 削除するかどうか

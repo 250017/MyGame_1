@@ -70,12 +70,8 @@ void Animal::Initialize()
         });
     fleeSequence_.AddChild([this]()->NodeStatus
         {
+            if (isFleeing_) return NodeStatus::Success;
             if (isAttack_) return NodeStatus::Failure;
-            if (isFleeing_)
-            {
-                targetFood_ = nullptr;
-                return NodeStatus::Success;
-            }
             return (CanFlee());
         });
     fleeSequence_.AddChild([this]()->NodeStatus
@@ -91,7 +87,7 @@ void Animal::Initialize()
     attackSequence_.AddChild([this]()->NodeStatus
         {
             ChangeState(State::Attack);
-            return Attack(targetEnemy_);
+            return Attack();
         });
     chaseEnemySequence_.AddChild([this]()->NodeStatus
         {
@@ -133,7 +129,7 @@ void Animal::Update()
     {
         meat_ = Instantiate<Meat>(this->GetParent());
         meat_->SetPosition(this->GetPosition());
-        ObjectList::AddFood(meat_);
+        ObjectList::AddList(meat_);
         ObjectList::RemoveObject(this);
         KillMe();
     }
@@ -305,6 +301,8 @@ void Animal::SnapToGround(float height)
 
 void Animal::TakeDamageFrom(GameObject* attacker)
 {
+    if (attacker != player_) hasPendingHitFromAnimal_ = true;
+    hp_ = hp_ - attacker->GetAttackPower();
 }
 
 void Animal::ChangeState(State state)
@@ -322,20 +320,23 @@ void Animal::SetAnimation(int animationNum)
     Model::SetAnimNum(hModel_, animationNum_);
 }
 
+float Animal::GetAttackPower()
+{
+    return Setting.AttackPower;
+}
+
+
 void Animal::ResetActionState()
 {
     isWiting_ = false;
     isWalking_ = false;
-    isEating_ = false;
     isFleeing_ = false;
+    fleeTimer_ = 0;
+    isEating_ = false;
     isMoving_ = false;
     isAttack_ = false;
     isActionFinished_ = false;
     isMoveToTarget_ = false;
-
-    eatTimer_ = 0;
-    idleTimer_ = 0;
-    walkingTimer_ = 0;
 }
 
 float Animal::GetDistance(GameObject* target)
@@ -349,7 +350,7 @@ float Animal::GetDistance(GameObject* target)
     return distance;
 }
 
-GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList)
+GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList, bool includePlayer)
 {
     vector<GameObject*> viewObjectList = {};
     GameObject* object = nullptr;
@@ -389,9 +390,8 @@ GameObject* Animal::FindNearestVisibleTarget(vector<GameObject*> objectList)
         }
     }
 
-    //Animalだった場合プレイヤーとも判定する
-    if (object == nullptr) return nullptr;
-    if (ObjectType::Animal == object->GetType())
+    //プレイヤーとも判定
+    if (includePlayer)
     {
         if (Animal::IsFindTarget(player_) && object != nullptr && Input::IsKey(DIK_P))
         {
@@ -476,15 +476,18 @@ NodeStatus Animal::Flee()
     fleeTimer_++;
     Animal::Move(moveSpeed_ * Setting.FleeSpeedMultiplier);
 
-    if (fleeTimer_ > Setting.FleeTime)
+    if (fleeTimer_ > Setting.FleeTime * 60)
     {
         isActionFinished_ = true;
     }
     return NodeStatus::Running;
 }
 
-NodeStatus Animal::Attack(GameObject* target)
+NodeStatus Animal::Attack()
 {
+    if (targetEnemy_ == player_);
+    else if (!ObjectList::ContainsObject(targetEnemy_)) return NodeStatus::Failure;
+
     if (!isAttack_)
     {
         isAttack_ = true;
@@ -496,10 +499,10 @@ NodeStatus Animal::Attack(GameObject* target)
     if (Model::IsFinishAnimation(hModel_))
     {
         isAttack_ = false;
-        attackTimer_ = 0;
-        //ObjectList::RemoveObject(targetEnemy_);
         isActionFinished_ = true;
-        //if (targetEnemy_ != nullptr) targetEnemy_->KillMe();
+        targetEnemy_->TakeDamageFrom(this);
+
+        
         return NodeStatus::Success;
     }
     return NodeStatus::Running;
@@ -559,12 +562,12 @@ NodeStatus Animal::IsHealthBelowHalf()
 NodeStatus Animal::HasFoundEnemy(GameObject* targetEnemy)
 {
     targetEnemy_ = targetEnemy;
-    if (targetEnemy_ != nullptr)
+    if (targetEnemy_ == nullptr)
     {
-        return NodeStatus::Success;
+        return NodeStatus::Failure;
     }
 
-    return NodeStatus::Failure;
+    return NodeStatus::Success;
 }
 
 NodeStatus Animal::HasFoundFood(GameObject* targetFood)

@@ -12,6 +12,7 @@ AnimalSettings Fox::GetSettings()
 {
     AnimalSettings setting{};
     setting.Height = 3.0f; //高さを設定する
+    setting.AttackPower = 1.0f;
     setting.StartHp = 100.0f; //基準のHPを設定する
     setting.FleeTime = 10.0f; //逃走時間を設定する
     setting.IdleTime = 15.0f; //待機時間
@@ -119,12 +120,12 @@ void Fox::Initialize()
         {
             if (isMoveToPlant) return NodeStatus::Success;
             return HasFoundFood(
-                Animal::FindNearestVisibleTarget(ObjectList::GetPlants()));
+                Animal::FindNearestVisibleTarget(ObjectList::GetPlants(), false));
         });
     chasePlantSequence_.AddChild([this]()->NodeStatus
         {
             Animal::ChangeState(State::Chase);
-            return MoveToPlant();
+            return MoveToTarget(targetFood_);
         });
 
     //ルートへの登録
@@ -212,7 +213,7 @@ NodeStatus Fox::Eat()
     {
         isEating_ = true;
         isMoveToPlant = false;
-        SetAnimation(ANI_EAT);
+        Animal::SetAnimation(ANI_EAT);
         Debug::Log("Eat", true);
     }
     eatTimer_++;
@@ -236,7 +237,7 @@ NodeStatus Fox::Idle()
         Animal::SetAnimation(rand() % 3 + 5);
         Debug::Log("Idle", true);
     }
-    else if (Model::IsFinishAnimation(hModel_)) animationNum_ = rand() % 3 + 5;
+    else if (Model::IsFinishAnimation(hModel_)) Animal::SetAnimation(rand() % 3 + 5);
     idleTimer_++;
     if (idleTimer_ > Setting.IdleTime * 60)
     {
@@ -247,11 +248,12 @@ NodeStatus Fox::Idle()
 
 NodeStatus Fox::Wander()
 {
-    animationNum_ = ANIM_WALK;
     if (walkingTimer_ == 0)
     {
         hasDecidedDirection_ = false;
         isWalking_ = true;
+        Animal::SetAnimation(ANIM_WALK);
+
         Debug::Log("Wander", true);
     }
     if (!hasDecidedDirection_)
@@ -280,10 +282,14 @@ NodeStatus Fox::CanChaseEnemy()
 {
     if (hp_ / Setting.StartHp < 0.5)
         return NodeStatus::Failure;
-    targetEnemy_ = Animal::FindNearestVisibleTarget(ObjectList::GetAnimals());
-    if (hasPendingHitFromPlayer_) targetEnemy_ = player_;
+    targetEnemy_ = Animal::FindNearestVisibleTarget(ObjectList::GetAnimals(), true);
+    if (hasPendingHitFromPlayer_) 
+        targetEnemy_ = player_;
     else if (hasPendingHitFromAnimal_)
+    {
         targetEnemy_ = Animal::NearestTarget(ObjectList::GetAnimals());
+
+    }
     if (targetEnemy_ == nullptr) return NodeStatus::Failure;
     return NodeStatus::Success;
 }

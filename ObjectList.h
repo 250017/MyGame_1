@@ -16,10 +16,11 @@ public:
 	static vector<GameObject*> GetFoods() { return foods_; }
 
 
+	//リストにまだ登録されているか
+	static bool ContainsObject(GameObject* obj);
+
 	//種類に分けて追加
-	static void AddAnimal(GameObject* obj);
-	static void AddPlant(GameObject* obj);
-	static void AddFood(GameObject* obj);
+	static void AddList(GameObject* obj);
 
 	static void RemoveObject(GameObject* obj);
 

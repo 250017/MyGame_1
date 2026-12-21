@@ -69,10 +69,10 @@ protected:
     void DecideRandomDirection(); //ランダムに方向を設定
     void Move(float moveSpeed);
     void SnapToGround(float height);
-    void TakeDamageFrom(GameObject* attacker); //攻撃を受けた時Hpを減らす処理
+    void TakeDamageFrom(GameObject* attacker) override;
     void ChangeState(State state);
     void SetAnimation(int animationNum);
-    float GetAttackPower(GameObject* attacker); //攻撃力をもらう
+    float GetAttackPower() override; //攻撃力をもらう
 
 
     //自分自身から対象までの距離の2条を取得する関数
@@ -81,8 +81,8 @@ protected:
     void ResetActionState();
 
 
-    //受け取ったリストを調査して視界に入っている一番距離が近いオブジェクトのポインタを返す
-    GameObject* FindNearestVisibleTarget(std::vector<GameObject*> objectList);
+    //受け取ったリストを調査して視界に入っている一番距離が近いオブジェクトのポインタを返す。boolはプレイヤーを判定対象に含めるかどうか
+    GameObject* FindNearestVisibleTarget(std::vector<GameObject*> objectList, bool includePlayer);
 
     //受け取ったリストの一番距離が近いオブジェクトのポインタを返す
     //敵から攻撃を受けた時に使う
@@ -91,7 +91,7 @@ protected:
     //ビヘイビアツリー関連
     NodeStatus Die();
     NodeStatus Flee();
-    NodeStatus Attack(GameObject* target);
+    NodeStatus Attack();
     NodeStatus MoveToTarget(GameObject* target); //対象まで移動する関数
 
     NodeStatus IsDead();
@@ -109,12 +109,13 @@ protected:
     //各オブジェクトで初期化する変数・定数
     int hModel_;
 
-
     float hp_; //現在のHP
     
     float moveSpeed_;
 
     float fleeTimer_; //逃げている時間
+
+    bool takeDamage_;
 
     bool isWiting_; //待機中か
     bool isWalking_; //徘徊中か
