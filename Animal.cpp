@@ -39,7 +39,9 @@ void Animal::Initialize()
     player_ = nullptr;
     player_ = static_cast<Player*>(FindObject("Player"));
 
+    isDeathAnimationPlaying_ = false;
     isDead_ = false;
+    isAttack_ = false;
     canDelete_ = false;
 
     hasDecidedDirection_ = false;
@@ -49,12 +51,13 @@ void Animal::Initialize()
     hasArrivedAtTarget_ = false;
 
     isMoving_ = false;
-
     isEating_ = false;
 
     eatTimer_ = 0;
 
     meat_ = nullptr;
+
+    isMoveToTarget_ = false;
 
     deathSequence_.AddChild([this]()->NodeStatus
         {
@@ -67,6 +70,7 @@ void Animal::Initialize()
         });
     fleeSequence_.AddChild([this]()->NodeStatus
         {
+            if (isAttack_) return NodeStatus::Failure;
             if (isFleeing_)
             {
                 targetFood_ = nullptr;
@@ -81,6 +85,7 @@ void Animal::Initialize()
         });
     attackSequence_.AddChild([this]()->NodeStatus
         {
+            if (isAttack_) return NodeStatus::Success;
             return CanAttackEnemy();
         });
     attackSequence_.AddChild([this]()->NodeStatus
@@ -136,11 +141,6 @@ void Animal::Update()
 
 void Animal::Draw()
 {
-    if (oldAnimationNum_ != animationNum_)
-    {
-        Model::SetAnimNum(hModel_, animationNum_);
-        oldAnimationNum_ = animationNum_;
-    }
     Model::SetTransform(hModel_, transform_);
     Model::Draw(hModel_, Model::GetAnimName(hModel_, animationNum_));
 }
@@ -316,6 +316,12 @@ void Animal::ChangeState(State state)
     }
 }
 
+void Animal::SetAnimation(int animationNum)
+{
+    animationNum_ = animationNum;
+    Model::SetAnimNum(hModel_, animationNum_);
+}
+
 void Animal::ResetActionState()
 {
     isWiting_ = false;
@@ -325,6 +331,7 @@ void Animal::ResetActionState()
     isMoving_ = false;
     isAttack_ = false;
     isActionFinished_ = false;
+    isMoveToTarget_ = false;
 
     eatTimer_ = 0;
     idleTimer_ = 0;
@@ -443,7 +450,11 @@ GameObject* Animal::NearestTarget(std::vector<GameObject*> objectList)
 
 NodeStatus Animal::Die()
 {
-    animationNum_ = Setting.AnimDeath;
+    if (!isDeathAnimationPlaying_)
+    {
+        SetAnimation(Setting.AnimDeath);
+        isDeathAnimationPlaying_ = true;
+    }
     if (Model::IsFinishAnimation(hModel_))
     {
         isDead_ = true;
@@ -459,7 +470,7 @@ NodeStatus Animal::Flee()
         //最初の方向に逃げ続ける
         Animal::DecideEscapeDirection(targetEnemy_);
         isFleeing_ = true;
-        animationNum_ = Setting.AnimDash;
+        SetAnimation(Setting.AnimDash);
     }
     Animal::DecideEscapeDirection(targetEnemy_);
     fleeTimer_++;
@@ -478,11 +489,11 @@ NodeStatus Animal::Attack(GameObject* target)
     {
         isAttack_ = true;
         isMoveToEnemy = false;
-        animationNum_ = Setting.AnimAttack;
+        SetAnimation(Setting.AnimAttack);
     }
     Animal::DecideDirection(targetEnemy_);
 
-    if (Model::IsFinishAnimation(hModel_) || targetEnemy_ == nullptr)
+    if (Model::IsFinishAnimation(hModel_))
     {
         isAttack_ = false;
         attackTimer_ = 0;
@@ -497,7 +508,11 @@ NodeStatus Animal::Attack(GameObject* target)
 
 NodeStatus Animal::MoveToTarget(GameObject* target)
 {
-    animationNum_ = Setting.AnimDash;
+    if (!isMoveToTarget_)
+    {
+        SetAnimation(Setting.AnimDash);
+        isMoveToTarget_ = true;
+    }
     Animal::DecideDirection(target);
 
     Animal::Move(moveSpeed_ * Setting.ChaceEnemySpeedMultiplier);

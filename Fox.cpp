@@ -212,7 +212,7 @@ NodeStatus Fox::Eat()
     {
         isEating_ = true;
         isMoveToPlant = false;
-        animationNum_ = ANI_EAT;
+        SetAnimation(ANI_EAT);
         Debug::Log("Eat", true);
     }
     eatTimer_++;
@@ -233,7 +233,7 @@ NodeStatus Fox::Idle()
     if (idleTimer_ == 0)
     {
         isWiting_ = true;
-        animationNum_ = rand() % 3 + 5;
+        Animal::SetAnimation(rand() % 3 + 5);
         Debug::Log("Idle", true);
     }
     else if (Model::IsFinishAnimation(hModel_)) animationNum_ = rand() % 3 + 5;

@@ -71,6 +71,7 @@ protected:
     void SnapToGround(float height);
     void TakeDamageFrom(GameObject* attacker); //攻撃を受けた時Hpを減らす処理
     void ChangeState(State state);
+    void SetAnimation(int animationNum);
     float GetAttackPower(GameObject* attacker); //攻撃力をもらう
 
 
@@ -115,13 +116,13 @@ protected:
 
     float fleeTimer_; //逃げている時間
 
-    bool isAttack_; //攻撃中か
     bool isWiting_; //待機中か
     bool isWalking_; //徘徊中か
     bool isEating_;
     bool isFleeing_; //逃げているかどうか
     bool isActionFinished_; //行動が終了したか
 
+    bool isMoveToTarget_;
     bool isMoveToPlant;
     bool isMoveToEnemy;
 
@@ -163,7 +164,9 @@ protected:
 
     Player* player_;
 
+    bool isDeathAnimationPlaying_;
     bool isDead_; //死んでいるか
+    bool isAttack_; //攻撃中か
     bool canDelete_; //消せるか
 
     bool hasDecidedDirection_; //進む方向が決まっているか
