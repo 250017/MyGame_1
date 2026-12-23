@@ -12,7 +12,7 @@ AnimalSettings Fox::GetSettings()
 {
     AnimalSettings setting{};
     setting.Height = 3.0f; //高さを設定する
-    setting.AttackPower = 1.0f;
+    setting.AttackPower = 8.0f;
     setting.StartHp = 100.0f; //基準のHPを設定する
     setting.FleeTime = 10.0f; //逃走時間を設定する
     setting.IdleTime = 15.0f; //待機時間
