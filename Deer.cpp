@@ -202,6 +202,11 @@ NodeStatus Deer::MoveToPlant()
         isMoveToPlant = true;
         Animal::SetAnimation(ANIM_WALK);
     }
+    if (!ObjectList::ContainsObject(targetFood_))
+    {
+        targetFood_ = nullptr;
+        return NodeStatus::Failure;
+    }
     Animal::DecideDirection(targetFood_);
     Animal::Move(moveSpeed_ * 3);
     return NodeStatus::Running;
@@ -285,9 +290,14 @@ NodeStatus Deer::CanChaseEnemy()
     if (hp_ / Setting.StartHp < 0.5 ||
         (!hasPendingHitFromPlayer_ && !hasPendingHitFromAnimal_))
         return NodeStatus::Failure;
-    if (!hasPendingHitFromPlayer_ && !hasPendingHitFromAnimal_) 
-        return NodeStatus::Failure;
-    targetEnemy_ = Animal::NearestTarget(ObjectList::GetAnimals());
+    if (ObjectList::ContainsObject(targetEnemy_) && targetEnemy_ != nullptr)
+        return NodeStatus::Success;
+    if (hasPendingHitFromPlayer_ || hasPendingHitFromAnimal_)
+    {
+        targetEnemy_ = Animal::NearestTarget(ObjectList::GetAnimals());
+        hasPendingHitFromAnimal_ = false;
+        hasPendingHitFromPlayer_ = false;
+    }
     if (targetEnemy_ == nullptr) return NodeStatus::Failure;
     return NodeStatus::Success;
 }

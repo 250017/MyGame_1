@@ -202,6 +202,11 @@ NodeStatus Fox::MoveToPlant()
         isMoveToPlant = true;
         animationNum_ = ANIM_WALK;
     }
+    if (!ObjectList::ContainsObject(targetFood_))
+    {
+        targetFood_ = nullptr;
+        return NodeStatus::Failure;
+    }
     Animal::DecideDirection(targetFood_);
     Animal::Move(moveSpeed_ * 3);
     return NodeStatus::Running;
