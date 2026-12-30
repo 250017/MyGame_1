@@ -176,7 +176,6 @@ void Fox::Update()
         Animal::ResetActionState();
         actionRoll_ = rand() % 100;
         isActionFinished_ = false;
-        Debug::Log("actionRoll_:" + std::to_string(actionRoll_), true);
 
     }
     root_.UpdateNode();
@@ -219,7 +218,6 @@ NodeStatus Fox::Eat()
         isEating_ = true;
         isMoveToPlant = false;
         Animal::SetAnimation(ANI_EAT);
-        Debug::Log("Eat", true);
     }
     eatTimer_++;
     if (eatTimer_ > Setting.EatTime * 60 || targetFood_ == nullptr)
@@ -240,7 +238,6 @@ NodeStatus Fox::Idle()
     {
         isWiting_ = true;
         Animal::SetAnimation(rand() % 3 + 5);
-        Debug::Log("Idle", true);
     }
     else if (Model::IsFinishAnimation(hModel_)) Animal::SetAnimation(rand() % 3 + 5);
     idleTimer_++;
@@ -258,8 +255,6 @@ NodeStatus Fox::Wander()
         hasDecidedDirection_ = false;
         isWalking_ = true;
         Animal::SetAnimation(ANIM_WALK);
-
-        Debug::Log("Wander", true);
     }
     if (!hasDecidedDirection_)
     {

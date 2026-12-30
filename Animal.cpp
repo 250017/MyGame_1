@@ -331,6 +331,7 @@ void Animal::ResetActionState()
     isWiting_ = false;
     isWalking_ = false;
     isFleeing_ = false;
+    eatTimer_ = 0;
     fleeTimer_ = 0;
     isEating_ = false;
     isMoving_ = false;
@@ -486,7 +487,11 @@ NodeStatus Animal::Flee()
 NodeStatus Animal::Attack()
 {
     if (targetEnemy_ == player_);
-    else if (!ObjectList::ContainsObject(targetEnemy_)) return NodeStatus::Failure;
+    else if (!ObjectList::ContainsObject(targetEnemy_))
+    {
+        targetEnemy_ = nullptr;
+        return NodeStatus::Failure;
+    }
 
     if (!isAttack_)
     {

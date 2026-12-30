@@ -176,7 +176,6 @@ void Deer::Update()
         Animal::ResetActionState();
         actionRoll_ = rand() % 100;
         isActionFinished_ = false;
-        Debug::Log("actionRoll_:" + std::to_string(actionRoll_), true);
 
     }
     root_.UpdateNode();
@@ -219,7 +218,6 @@ NodeStatus Deer::Eat()
         isEating_ = true;
         isMoveToPlant = false;
         Animal::SetAnimation(ANIM_EAT);
-        Debug::Log("Eat", true);
     }
     eatTimer_++;
     if (eatTimer_ > Setting.EatTime * 60 || targetFood_ == nullptr)
@@ -241,7 +239,6 @@ NodeStatus Deer::Idle()
         isWiting_ = true;
         Animal::SetAnimation(rand() % 3 + 6);
         Animal::ChangeState(State::Idle);
-        Debug::Log("Idle", true);
     }
     else if (Model::IsFinishAnimation(hModel_)) Animal::SetAnimation(rand() % 3 + 6);
     idleTimer_++;
@@ -260,8 +257,6 @@ NodeStatus Deer::Wander()
         isWalking_ = true;
         Animal::SetAnimation(ANIM_WALK);
         Animal::ChangeState(State::Wnader);
-
-        Debug::Log("Wander", true);
     }
     if (!hasDecidedDirection_)
     {
