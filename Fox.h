@@ -15,7 +15,7 @@ public:
 
     //行動
     NodeStatus Attack();
-    NodeStatus MoveToPlant();
+    NodeStatus MoveToFood();
     NodeStatus Eat();
     NodeStatus Idle();
     NodeStatus Wander();

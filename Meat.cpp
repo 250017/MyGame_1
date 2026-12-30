@@ -2,6 +2,7 @@
 #include "Engine/Model.h"
 
 Meat::Meat(GameObject* pParent)
+	:GameObject(pParent, "Meat", ObjectType::Food)
 {
 }
 

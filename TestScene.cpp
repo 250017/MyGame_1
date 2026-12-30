@@ -11,6 +11,7 @@
 #include "Engine/Input.h"
 #include "Deer.h"
 #include "Fox.h"
+#include "Meat.h"
 
 namespace
 {
@@ -40,10 +41,11 @@ void TestScene::Initialize()
 	srand((unsigned int)time(NULL));
 	Instantiate<Player>(this);
 	Instantiate<Ground>(this);
-	ObjectList::AddList(Instantiate<Deer>(this));
-	ObjectList::AddList(Instantiate<Deer>(this));
+//	ObjectList::AddList(Instantiate<Deer>(this));
+//	ObjectList::AddList(Instantiate<Deer>(this));
 	ObjectList::AddList(Instantiate<Fox>(this));
 	ObjectList::AddList(Instantiate<Fox>(this));
+	ObjectList::AddList(Instantiate<Meat>(this));
 	for (int i = 0; i < 5; i++) ObjectList::AddList(Instantiate<Grass>(this));
 	//ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 

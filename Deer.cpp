@@ -83,8 +83,8 @@ void Deer::Initialize()
     eatTimer_ = 0;
     walkingTimer_ = 0;
 
-    isMoveToEnemy = false;
-    isMoveToPlant = false;
+    isMoveToEnemy_ = false;
+    isMoveToFood_= false;
 
 
     //行動中か
@@ -118,7 +118,7 @@ void Deer::Initialize()
         });
     chasePlantSequence_.AddChild([this]()->NodeStatus
         {
-            if (isMoveToPlant) return NodeStatus::Success;
+            if (isMoveToFood_) return NodeStatus::Success;
             return HasFoundFood(
                 Animal::FindNearestVisibleTarget(ObjectList::GetPlants(), false));
         });
@@ -196,9 +196,9 @@ void Deer::Release()
 
 NodeStatus Deer::MoveToPlant()
 {
-    if (!isMoveToPlant)
+    if (!isMoveToFood_)
     {
-        isMoveToPlant = true;
+        isMoveToFood_ = true;
         Animal::SetAnimation(ANIM_WALK);
     }
     if (!ObjectList::ContainsObject(targetFood_))
@@ -216,7 +216,7 @@ NodeStatus Deer::Eat()
     if (eatTimer_ == 0)
     {
         isEating_ = true;
-        isMoveToPlant = false;
+        isMoveToFood_ = false;
         Animal::SetAnimation(ANIM_EAT);
     }
     eatTimer_++;

@@ -124,8 +124,8 @@ protected:
     bool isActionFinished_; //行動が終了したか
 
     bool isMoveToTarget_;
-    bool isMoveToPlant;
-    bool isMoveToEnemy;
+    bool isMoveToFood_;
+    bool isMoveToEnemy_;
 
     //見つけたターゲット
     GameObject* targetEnemy_;

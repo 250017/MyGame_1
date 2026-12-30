@@ -83,8 +83,8 @@ void Fox::Initialize()
     eatTimer_ = 0;
     walkingTimer_ = 0;
 
-    isMoveToEnemy = false;
-    isMoveToPlant = false;
+    isMoveToEnemy_ = false;
+    isMoveToFood_ = false;
 
 
     //行動中か
@@ -118,9 +118,9 @@ void Fox::Initialize()
         });
     chasePlantSequence_.AddChild([this]()->NodeStatus
         {
-            if (isMoveToPlant) return NodeStatus::Success;
-            return HasFoundFood(
-                Animal::FindNearestVisibleTarget(ObjectList::GetPlants(), false));
+            if (isMoveToFood_) return NodeStatus::Success;
+            return Animal::HasFoundFood(
+                Animal::FindNearestVisibleTarget(ObjectList::GetFoods(), false));
         });
     chasePlantSequence_.AddChild([this]()->NodeStatus
         {
@@ -194,11 +194,11 @@ void Fox::Release()
 {
 }
 
-NodeStatus Fox::MoveToPlant()
+NodeStatus Fox::MoveToFood()
 {
-    if (!isMoveToPlant)
+    if (!isMoveToFood_)
     {
-        isMoveToPlant = true;
+        isMoveToFood_ = true;
         animationNum_ = ANIM_WALK;
     }
     if (!ObjectList::ContainsObject(targetFood_))
@@ -216,11 +216,16 @@ NodeStatus Fox::Eat()
     if (eatTimer_ == 0)
     {
         isEating_ = true;
-        isMoveToPlant = false;
+        isMoveToFood_ = false;
         Animal::SetAnimation(ANI_EAT);
     }
+    if (!ObjectList::ContainsObject(targetFood_))
+    {
+        targetFood_ = nullptr;
+        return NodeStatus::Failure;
+    }
     eatTimer_++;
-    if (eatTimer_ > Setting.EatTime * 60 || targetFood_ == nullptr)
+    if (eatTimer_ > Setting.EatTime * 60)
     {
         isEating_ = false;
         eatTimer_ = 0;
@@ -282,14 +287,24 @@ NodeStatus Fox::CanChaseEnemy()
 {
     if (hp_ / Setting.StartHp < 0.5)
         return NodeStatus::Failure;
-    targetEnemy_ = Animal::FindNearestVisibleTarget(ObjectList::GetAnimals(), true);
-    if (hasPendingHitFromPlayer_) 
+    //攻撃されたらそいつを攻撃対象にする
+    if (hasPendingHitFromPlayer_)
+    {
         targetEnemy_ = player_;
+        return NodeStatus::Success;
+    }
     else if (hasPendingHitFromAnimal_)
     {
         targetEnemy_ = Animal::NearestTarget(ObjectList::GetAnimals());
-
+        return NodeStatus::Success;
     }
+    //狐は肉食だがそんなに好戦的ではないから食べる行動を攻撃とする
+    if (actionRoll_ > Setting.EatRate) return NodeStatus::Failure;
+    //最初に食べ物を探す、食べ物がなかった場合動物を倒して食料とする
+    targetFood_ = Animal::FindNearestVisibleTarget(ObjectList::GetFoods(), false);
+    if (targetFood_ != nullptr) return NodeStatus::Failure;
+
+    targetEnemy_ = Animal::FindNearestVisibleTarget(ObjectList::GetAnimals(), true);
     if (targetEnemy_ == nullptr) return NodeStatus::Failure;
     return NodeStatus::Success;
 }

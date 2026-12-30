@@ -496,7 +496,7 @@ NodeStatus Animal::Attack()
     if (!isAttack_)
     {
         isAttack_ = true;
-        isMoveToEnemy = false;
+        isMoveToEnemy_ = false;
         SetAnimation(Setting.AnimAttack);
     }
     Animal::DecideDirection(targetEnemy_);
