@@ -43,8 +43,8 @@ void TestScene::Initialize()
 	Instantiate<Player>(this);
 	Instantiate<Ground>(this);
 	Instantiate<Tree>(this);
-//	ObjectList::AddList(Instantiate<Deer>(this));
-//	ObjectList::AddList(Instantiate<Deer>(this));
+	ObjectList::AddList(Instantiate<Deer>(this));
+	ObjectList::AddList(Instantiate<Deer>(this));
 	ObjectList::AddList(Instantiate<Fox>(this));
 	ObjectList::AddList(Instantiate<Fox>(this));
 	ObjectList::AddList(Instantiate<Meat>(this));

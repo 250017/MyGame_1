@@ -92,11 +92,11 @@ void Player::Update()
 		XMStoreFloat3(&transform_.position_, vPos);//ストア：書き込み
 	}
 
-	if (transform_.position_.x > MapWidth) transform_.position_.x = MapWidth;
-	if (transform_.position_.x < -MapWidth) transform_.position_.x = -MapWidth;
-	if (transform_.position_.z > MapDepth) transform_.position_.z = MapDepth;
-	if (transform_.position_.z < -MapDepth) transform_.position_.z = -MapDepth;
-	
+	//if (transform_.position_.x > MapWidth) transform_.position_.x = MapWidth;
+	//if (transform_.position_.x < -MapWidth) transform_.position_.x = -MapWidth;
+	//if (transform_.position_.z > MapDepth) transform_.position_.z = MapDepth;
+	//if (transform_.position_.z < -MapDepth) transform_.position_.z = -MapDepth;
+	//
 	//地面との当たり判定
 	//レイキャストして、浮いてたら、地面まで落とす
 	RayCastData data;
