@@ -173,6 +173,7 @@
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="Rabbit.cpp" />
     <ClCompile Include="TestScene.cpp" />
+    <ClCompile Include="Tree.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Arrow.h" />
@@ -212,6 +213,7 @@
     <ClInclude Include="Player.h" />
     <ClInclude Include="Rabbit.h" />
     <ClInclude Include="TestScene.h" />
+    <ClInclude Include="Tree.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">

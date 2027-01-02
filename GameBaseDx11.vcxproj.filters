@@ -119,6 +119,7 @@
       <Filter>Animal</Filter>
     </ClCompile>
     <ClCompile Include="Fox.cpp" />
+    <ClCompile Include="Tree.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\BoxCollider.h">
@@ -214,6 +215,7 @@
     <ClInclude Include="Fox.h">
       <Filter>Animal</Filter>
     </ClInclude>
+    <ClInclude Include="Tree.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\Simple2D.hlsl">

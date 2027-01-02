@@ -12,6 +12,7 @@
 #include "Deer.h"
 #include "Fox.h"
 #include "Meat.h"
+#include "Tree.h"
 
 namespace
 {
@@ -41,6 +42,7 @@ void TestScene::Initialize()
 	srand((unsigned int)time(NULL));
 	Instantiate<Player>(this);
 	Instantiate<Ground>(this);
+	Instantiate<Tree>(this);
 //	ObjectList::AddList(Instantiate<Deer>(this));
 //	ObjectList::AddList(Instantiate<Deer>(this));
 	ObjectList::AddList(Instantiate<Fox>(this));
@@ -50,8 +52,6 @@ void TestScene::Initialize()
 	//ObjectList::AddAnimal(Instantiate<Rabbit>(this));
 
 	//ObjectList::AddAnimal(Instantiate<Bear>(this));
-	
-	hModel_ = Model::Load("Tree/Trees.fbx");
 }
 
 //çXêV
@@ -79,8 +79,6 @@ void TestScene::Update()
 //ï`âÊ
 void TestScene::Draw()
 {
-	Model::Draw(hModel_, 1);
-	
 }
 
 //äJï˙
